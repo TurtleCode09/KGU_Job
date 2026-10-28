@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Đăng ký - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
+{% block extra_style %}
+  .login-bg {
+    background: linear-gradient(135deg, #4b209d 0%, #652bc6 50%, #8350e2 100%);
+    background-size: 200% 200%;
+    animation: gradient-shift 8s ease infinite;
+  }
+  .glass-panel {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .glass-card {
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.12);
+    transition: all 0.3s ease;
+  }
+  .glass-card:hover {
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,255,255,0.22);
+    transform: translateY(-2px);
+  }
+{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex">
+  <!-- Left Branding -->
+  <div class="login-bg hidden lg:flex lg:w-1/2 flex-col justify-center items-center p-12 text-white relative overflow-hidden">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+      <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-white opacity-5 blur-3xl animate-float"></div>
+      <div class="absolute bottom-10 right-0 w-80 h-80 rounded-full bg-cyan-400 opacity-10 blur-3xl animate-float" style="animation-delay:3s"></div>
+    </div>
+    <div class="relative z-10 text-center max-w-lg">
+      <div class="flex items-center justify-center gap-4 mb-10 animate-fade-down">
+        <img src="{% static 'images/logo.jpg' %}" alt="Logo" class="h-16 w-auto rounded-2xl shadow-2xl object-contain"/>
+        <div class="text-left">
+          <p class="text-xl sm:text-2xl font-extrabold tracking-tight uppercase leading-tight">WEBSITE TÌM KIẾM VIỆC LÀM <span class="text-secondary">SINH VIÊN KGU</span></p>
+          <p class="text-blue-200 text-xs font-bold tracking-wider uppercase mt-1">Trường Đại học Kiên Giang</p>
+        </div>
+      </div>
+      <h2 class="text-5xl font-bold mb-6 animate-fade-up tracking-tight">Bắt đầu hành trình! 🚀</h2>
+      <p class="text-blue-100 text-xl mb-12 animate-fade-up delay-100">Tạo tài khoản và tìm kiếm cơ hội việc làm lý tưởng</p>
+      <div class="space-y-4 text-left animate-fade-up delay-200">
+        <div class="flex items-start gap-4 p-5 glass-card rounded-2xl">
+          <div class="w-10 h-10 rounded-lg bg-white bg-opacity-10 flex items-center justify-center flex-shrink-0">
+            <span class="material-symbols-outlined text-cyan-300">school</span>
+          </div>
+          <div>
+            <p class="font-semibold text-lg mb-0.5">Dành cho Sinh Viên</p>
+            <p class="text-blue-200 text-sm leading-relaxed">Đăng ký với email sinh viên KGU để nhận ưu tiên kết nối việc làm</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 p-5 glass-card rounded-2xl">
+          <div class="w-10 h-10 rounded-lg bg-white bg-opacity-10 flex items-center justify-center flex-shrink-0">
+            <span class="material-symbols-outlined text-cyan-300">business</span>
+          </div>
+          <div>
+            <p class="font-semibold text-lg mb-0.5">Dành cho Doanh Nghiệp</p>
+            <p class="text-blue-200 text-sm leading-relaxed">Tiếp cận hàng ngàn ứng viên tiềm năng chất lượng cao</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 p-5 glass-card rounded-2xl">
+          <div class="w-10 h-10 rounded-lg bg-white bg-opacity-10 flex items-center justify-center flex-shrink-0">
+            <span class="material-symbols-outlined text-cyan-300">shield</span>
+          </div>
+          <div>
+            <p class="font-semibold text-lg mb-0.5">Miễn phí & Bảo mật</p>
+            <p class="text-blue-200 text-sm leading-relaxed">Thông tin cá nhân được bảo vệ, đăng ký hoàn toàn miễn phí</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Form -->
+  <div class="w-full lg:w-1/2 flex flex-col justify-center items-center px-6 py-12 bg-white overflow-y-auto">
+    <div class="w-full max-w-md animate-fade-right">
+      <!-- Header -->
+      <div class="text-center mb-8">
+        <a href="{% url 'home' %}" class="inline-flex items-center gap-2 text-slate-500 hover:text-blue-700 text-sm mb-6 transition-colors">
+          <span class="material-symbols-outlined text-base">arrow_back</span> Về trang chủ
+        </a>
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-blue-50 mb-6 animate-bounce-in shadow-sm">
+          <span class="material-symbols-outlined text-4xl text-blue-700">person_add</span>
+        </div>
+        <h1 class="text-3xl font-bold text-slate-900 mb-2">Tạo tài khoản</h1>
+        <p class="text-slate-500">Điền thông tin để bắt đầu hành trình sự nghiệp</p>
+      </div>
+
+      <!-- Form -->
+      <form class="space-y-4" method="post">
+        {% csrf_token %}
+
+        <!-- Loại tài khoản -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-3">Bạn là</label>
+          <div class="grid grid-cols-2 gap-3" id="role-selector">
+            <label class="cursor-pointer">
+              <input type="radio" name="role" value="student" class="sr-only" id="role-student" {% if form.role.value != 'employer' %}checked{% endif %}>
+              <div class="role-card flex flex-col items-center gap-2 p-4 border-2 border-blue-600 bg-blue-50 rounded-xl transition-all" id="card-student">
+                <span class="material-symbols-outlined text-3xl text-blue-700">school</span>
+                <span class="text-sm font-semibold text-blue-800">Sinh viên</span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="role" value="employer" class="sr-only" id="role-employer" {% if form.role.value == 'employer' %}checked{% endif %}>
+              <div class="role-card flex flex-col items-center gap-2 p-4 border-2 border-slate-200 bg-white rounded-xl transition-all" id="card-employer">
+                <span class="material-symbols-outlined text-3xl text-slate-500">business</span>
+                <span class="text-sm font-semibold text-slate-600">Doanh nghiệp</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Họ tên -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-2">Họ và Tên</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">badge</span>
+            {{ form.full_name }}
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-2">Email</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">mail</span>
+            {{ form.email }}
+          </div>
+        </div>
+
+        <!-- Số điện thoại -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-2">Số điện thoại</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">call</span>
+            {{ form.phone }}
+          </div>
+        </div>
+
+        <div id="student-fields" class="space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-2">Mã sinh viên</label>
+            {{ form.student_id }}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-2">Chuyên ngành</label>
+            {{ form.major }}
+          </div>
+        </div>
+
+        <div id="employer-fields" class="space-y-4 hidden">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-2">Tên doanh nghiệp <span class="text-red-500">*</span></label>
+            {{ form.company_name }}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-2">Lĩnh vực hoạt động</label>
+            {{ form.industry }}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-2">Địa chỉ doanh nghiệp</label>
+            {{ form.address }}
+          </div>
+        </div>
+
+        <!-- Mật khẩu -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-2">Mật khẩu</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">lock</span>
+            {{ form.password1 }}
+          </div>
+        </div>
+
+        <!-- Xác nhận mật khẩu -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-2">Xác nhận mật khẩu</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">lock_reset</span>
+            {{ form.password2 }}
+            <button class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors" onclick="togglePassword()" type="button">
+              <span class="material-symbols-outlined" id="eye-icon">visibility</span>
+            </button>
+          </div>
+        </div>
+
+        {% if form.errors %}
+        <div class="p-4 bg-red-50 border border-red-200 rounded-xl">
+          {% for field in form %}
+            {% for error in field.errors %}
+            <p class="text-red-600 text-sm flex items-center gap-1"><span class="material-symbols-outlined text-base">error</span>{{ error }}</p>
+            {% endfor %}
+          {% endfor %}
+          {% for error in form.non_field_errors %}
+          <p class="text-red-600 text-sm flex items-center gap-1"><span class="material-symbols-outlined text-base">error</span>{{ error }}</p>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <button class="w-full py-3.5 bg-gradient-to-r from-blue-900 to-cyan-700 text-white rounded-xl font-semibold text-base flex items-center justify-center gap-2 shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all" type="submit">
+          <span class="material-symbols-outlined">person_add</span> Tạo tài khoản
+        </button>
+      </form>
+
+      <div class="relative my-8">
+        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+        <div class="relative flex justify-center text-sm"><span class="px-4 bg-white text-slate-400 font-medium">HOẶC</span></div>
+      </div>
+
+      <p class="text-center text-slate-600">
+        Đã có tài khoản?
+        <a class="text-blue-700 font-bold hover:underline" href="{% url 'login' %}">Đăng nhập ngay →</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_script %}
+<style>
+  .input-modern { padding-left: 3rem !important; }
+  .role-card { transition: all 0.2s ease; }
+</style>
+<script>
+function togglePassword() {
+  const inputs = document.querySelectorAll('input[type="password"]');
+  const icon = document.getElementById('eye-icon');
+  inputs.forEach(input => {
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.textContent = 'visibility_off';
+    } else {
+      input.type = 'password';
+      icon.textContent = 'visibility';
+    }
+  });
+}
+
+// Role selector visual feedback
+const roleInputs = document.querySelectorAll('input[name="role"]');
+roleInputs.forEach(input => {
+  input.addEventListener('change', () => {
+    // Reset all
+    document.getElementById('card-student').className = 'role-card flex flex-col items-center gap-2 p-4 border-2 border-slate-200 bg-white rounded-xl transition-all';
+    document.getElementById('card-student').querySelector('span.material-symbols-outlined').className = 'material-symbols-outlined text-3xl text-slate-500';
+    document.getElementById('card-student').querySelector('span:last-child').className = 'text-sm font-semibold text-slate-600';
+    document.getElementById('card-employer').className = 'role-card flex flex-col items-center gap-2 p-4 border-2 border-slate-200 bg-white rounded-xl transition-all';
+    document.getElementById('card-employer').querySelector('span.material-symbols-outlined').className = 'material-symbols-outlined text-3xl text-slate-500';
+    document.getElementById('card-employer').querySelector('span:last-child').className = 'text-sm font-semibold text-slate-600';
+
+    // Highlight selected
+    const card = document.getElementById('card-' + input.value);
+    if (card) {
+      card.className = 'role-card flex flex-col items-center gap-2 p-4 border-2 border-blue-600 bg-blue-50 rounded-xl transition-all';
+      card.querySelector('span.material-symbols-outlined').className = 'material-symbols-outlined text-3xl text-blue-700';
+      card.querySelector('span:last-child').className = 'text-sm font-semibold text-blue-800';
+    }
+
+    const isEmployer = input.value === 'employer';
+    document.getElementById('student-fields').classList.toggle('hidden', isEmployer);
+    document.getElementById('employer-fields').classList.toggle('hidden', !isEmployer);
+    document.getElementById('id_company_name').required = isEmployer;
+  });
+});
+
+document.querySelector('input[name="role"]:checked')?.dispatchEvent(new Event('change'));
+</script>
+{% endblock %}

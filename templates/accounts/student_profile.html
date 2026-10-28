@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% block title %}Hồ sơ của tôi - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
+
+{% block body %}
+{% include 'partials/navbar.html' %}
+
+<div class="page-canvas pt-20 pb-16 px-6 lg:px-12 min-h-screen bg-slate-50">
+  <div class="max-w-6xl mx-auto">
+
+    <!-- Page Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pt-4">
+      <div>
+        <h1 class="text-3xl font-bold text-blue-900">Hồ sơ Sinh viên</h1>
+        <p class="text-slate-500 mt-1">Quản lý thông tin cá nhân và hồ sơ ứng tuyển của bạn</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href="{% url 'cv_builder' %}" class="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-900 to-cyan-700 text-white rounded-xl font-semibold shadow-lg hover:-translate-y-0.5 hover:shadow-xl transition-all">
+          <span class="material-symbols-outlined text-base">description</span>
+          {% if has_cv %}Chỉnh sửa CV{% else %}Tạo CV Trực Tuyến{% endif %}
+        </a>
+        <a href="{% url 'my_applications' %}" class="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl font-medium hover:border-blue-300 hover:text-blue-700 transition-all shadow-sm">
+          <span class="material-symbols-outlined text-base">assignment</span> Đơn ứng tuyển
+        </a>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-8">
+      <!-- Sidebar -->
+      <aside class="lg:col-span-4 space-y-5">
+        <!-- Profile Card -->
+        <div class="profile-identity-card bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col items-center">
+          <div class="relative group mb-4">
+            <div class="w-28 h-28 rounded-full bg-gradient-to-br from-blue-100 to-cyan-100 flex items-center justify-center overflow-hidden border-4 border-white shadow-lg">
+              {% if profile.avatar %}
+              <img alt="Avatar" class="w-full h-full object-cover" src="{{ profile.avatar.url }}"/>
+              {% else %}
+              <span class="material-symbols-outlined text-5xl text-blue-300">person</span>
+              {% endif %}
+            </div>
+            <div class="absolute bottom-1 right-1 w-8 h-8 bg-blue-700 rounded-full flex items-center justify-center text-white border-2 border-white shadow">
+              <span class="material-symbols-outlined text-sm">edit</span>
+            </div>
+          </div>
+          <div class="text-center">
+            <h2 class="text-xl font-bold text-slate-900">{{ profile.full_name|default:"Chưa cập nhật" }}</h2>
+            <p class="text-slate-500 text-sm mt-1">{{ profile.major|default:"Chuyên ngành chưa cập nhật" }}</p>
+          </div>
+          <div class="w-full grid grid-cols-2 gap-4 mt-6 pt-6 border-t border-slate-100">
+            <div class="text-center">
+              <p class="text-xs text-slate-400 uppercase tracking-wider font-medium mb-1">GPA</p>
+              <p class="text-2xl font-bold text-blue-700">{{ profile.gpa|default:"--" }}</p>
+            </div>
+            <div class="text-center">
+              <p class="text-xs text-slate-400 uppercase tracking-wider font-medium mb-1">Tốt nghiệp</p>
+              <p class="text-2xl font-bold text-cyan-600">{{ profile.graduation_year|default:"--" }}</p>
+            </div>
+          </div>
+
+          <!-- CV Status -->
+          <div class="w-full mt-5 pt-5 border-t border-slate-100 space-y-2">
+            {% if profile.cv_file %}
+            <a class="w-full flex items-center justify-center gap-2 bg-blue-50 text-blue-700 px-4 py-2.5 rounded-xl font-medium hover:bg-blue-100 transition-colors" href="{{ profile.cv_file.url }}" target="_blank">
+              <span class="material-symbols-outlined text-base">insert_drive_file</span> Xem CV file
+            </a>
+            {% endif %}
+            <a href="{% url 'cv_builder' %}" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-medium transition-colors
+              {% if has_cv %}bg-gradient-to-r from-blue-900 to-cyan-700 text-white shadow-md hover:shadow-lg{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+              <span class="material-symbols-outlined text-base">{% if has_cv %}edit_document{% else %}add_circle{% endif %}</span>
+              {% if has_cv %}CV Trực Tuyến ✓{% else %}Tạo CV trực tuyến{% endif %}
+            </a>
+            {% if not has_cv %}
+            <p class="text-xs text-amber-600 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2 text-center">
+              💡 Tạo CV trực tuyến để ứng tuyển nhanh hơn!
+            </p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Contact Info -->
+        <div class="profile-contact-card bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+          <h3 class="text-sm font-bold text-slate-700 mb-4 flex items-center gap-2 uppercase tracking-wide">
+            <span class="material-symbols-outlined text-base text-slate-500">contact_page</span> Thông tin liên hệ
+          </h3>
+          <div class="space-y-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-slate-400 text-lg">mail</span>
+              <span class="text-sm text-slate-600 truncate">{{ user.email }}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-slate-400 text-lg">call</span>
+              <span class="text-sm text-slate-600">{{ profile.phone|default:"Chưa có" }}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-slate-400 text-lg">location_on</span>
+              <span class="text-sm text-slate-600">{{ profile.address|default:"Chưa có" }}</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Edit Form -->
+      <div class="lg:col-span-8">
+        <form enctype="multipart/form-data" method="post">
+          {% csrf_token %}
+
+          <!-- Personal Info -->
+          <div class="kgu-form-section">
+            <div class="kgu-form-section-header">
+              <div class="kgu-form-section-icon bg-blue-100">
+                <span class="material-symbols-outlined text-blue-700 text-base">person</span>
+              </div>
+              <div>
+                <p class="kgu-form-section-title">Thông tin cá nhân</p>
+                <p class="kgu-form-section-subtitle">Họ tên, liên hệ và địa chỉ</p>
+              </div>
+            </div>
+            <div class="kgu-form-section-body">
+              <div class="kgu-form-grid">
+                <div class="kgu-form-group">
+                  <label class="kgu-label">Họ và Tên <span class="required">*</span></label>
+                  <div class="kgu-input-wrap">
+                    <span class="kgu-input-icon material-symbols-outlined">badge</span>
+                    {{ form.full_name }}
+                  </div>
+                </div>
+                <div class="kgu-form-group">
+                  <label class="kgu-label">Số điện thoại</label>
+                  <div class="kgu-input-wrap">
+                    <span class="kgu-input-icon material-symbols-outlined">call</span>
+                    {{ form.phone }}
+                  </div>
+                </div>
+                <div class="kgu-form-group">
+                  <label class="kgu-label">Mã sinh viên</label>
+                  <div class="kgu-input-wrap">
+                    <span class="kgu-input-icon material-symbols-outlined">id_card</span>
+                    {{ form.student_id }}
+                  </div>
+                </div>
+                <div class="kgu-form-group">
+                  <label class="kgu-label">Ảnh đại diện</label>
+                  {{ form.avatar }}
+                </div>
+                <div class="kgu-form-group span-2">
+                  <label class="kgu-label">Địa chỉ</label>
+                  <div class="kgu-input-wrap">
+                    <span class="kgu-input-icon material-symbols-outlined">location_on</span>
+                    {{ form.address }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Academic Info -->
+          <div class="kgu-form-section">
+            <div class="kgu-form-section-header">
+              <div class="kgu-form-section-icon bg-cyan-100">
+                <span class="material-symbols-outlined text-cyan-700 text-base">school</span>
+              </div>
+              <div>
+                <p class="kgu-form-section-title">Thông tin học thuật</p>
+                <p class="kgu-form-section-subtitle">Chuyên ngành, năm tốt nghiệp và GPA</p>
+              </div>
+            </div>
+            <div class="kgu-form-section-body">
+              <div class="kgu-form-grid">
+                <div class="kgu-form-group span-2">
+                  <label class="kgu-label">Chuyên ngành</label>
+                  <div class="kgu-input-wrap">
+                    <span class="kgu-input-icon material-symbols-outlined">menu_book</span>
+                    {{ form.major }}
+                  </div>
+                </div>
+                <div class="kgu-form-group">
+                  <label class="kgu-label">Năm tốt nghiệp</label>
+                  <div class="kgu-input-wrap">
+                    <span class="kgu-input-icon material-symbols-outlined">calendar_today</span>
+                    {{ form.graduation_year }}
+                  </div>
+                </div>
+                <div class="kgu-form-group">
+                  <label class="kgu-label">GPA hiện tại</label>
+                  <div class="kgu-input-wrap">
+                    <span class="kgu-input-icon material-symbols-outlined">grade</span>
+                    {{ form.gpa }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Skills & CV -->
+          <div class="kgu-form-section">
+            <div class="kgu-form-section-header">
+              <div class="kgu-form-section-icon bg-blue-100">
+                <span class="material-symbols-outlined text-primary text-base">psychology</span>
+              </div>
+              <div>
+                <p class="kgu-form-section-title">Kỹ năng & CV</p>
+                <p class="kgu-form-section-subtitle">Giới thiệu bản thân và file CV</p>
+              </div>
+            </div>
+            <div class="kgu-form-section-body space-y-4">
+              <div class="kgu-form-group">
+                <label class="kgu-label">Kỹ năng</label>
+                {{ form.skills }}
+                <p class="kgu-hint">Phân cách bằng dấu phẩy. Ví dụ: Python, Thiết kế UI/UX, Giao tiếp tiếng Anh</p>
+              </div>
+              <div class="kgu-form-group">
+                <label class="kgu-label">Giới thiệu bản thân</label>
+                {{ form.bio }}
+              </div>
+              <div class="kgu-form-group">
+                <label class="kgu-label">Tải lên File CV (PDF, DOC, DOCX)</label>
+                {{ form.cv_file }}
+                <p class="kgu-hint">Hoặc <a href="{% url 'cv_builder' %}" class="text-blue-600 font-medium hover:underline">tạo CV trực tuyến</a> để ứng tuyển nhanh hơn</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Save Button -->
+          <div class="kgu-form-footer">
+            <button class="flex items-center gap-2 px-8 py-3.5 bg-gradient-to-r from-blue-900 to-cyan-700 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all" type="submit">
+              <span class="material-symbols-outlined">save</span> Lưu thay đổi hồ sơ
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

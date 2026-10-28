@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block title %}{{ job.title }} - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
+
+{% block body %}
+{% include 'partials/navbar.html' %}
+
+<div class="page-canvas pt-24 pb-16 px-6 lg:px-12 max-w-7xl mx-auto">
+<div class="grid lg:grid-cols-3 gap-8">
+
+  <!-- Main Content -->
+  <div class="lg:col-span-2 space-y-6">
+    <!-- Header -->
+    <div class="job-detail-hero bg-white rounded-xl p-8 shadow-sm border">
+      <div class="flex items-start justify-between mb-4">
+        <div class="flex items-start gap-4 min-w-0">
+          <div class="w-16 h-16 rounded-xl border border-purple-100 bg-white flex items-center justify-center flex-shrink-0 overflow-hidden">
+            {% if job.employer.logo %}<img src="{{ job.employer.logo.url }}" alt="{{ job.employer.company_name }}" class="w-full h-full object-contain"/>{% else %}<span class="material-symbols-outlined text-3xl text-blue-700">business</span>{% endif %}
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-3xl font-bold text-blue-900 mb-2">{{ job.title }}</h1>
+            <p class="text-lg text-slate-600 font-semibold">{{ job.employer.company_name }}</p>
+          </div>
+        </div>
+        <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">{{ job.get_job_type_display }}</span>
+      </div>
+      <div class="flex flex-wrap gap-4 text-sm text-slate-600 mb-6">
+        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base">location_on</span>{{ job.location }}</span>
+        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base">payments</span>{{ job.get_salary_display }}</span>
+        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base">people</span>{% if job.is_full %}<span class="text-red-600 font-semibold">Đã đủ số lượng</span>{% else %}<span class="font-semibold text-green-700">Còn {{ job.get_slots_remaining }}/{{ job.slots }} vị trí</span>{% endif %}</span>
+        {% if job.deadline %}
+        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base">calendar_today</span>Hạn: {{ job.deadline|date:"d/m/Y" }}</span>
+        {% endif %}
+      </div>
+      {% if job.get_skills_list %}
+      <div class="flex flex-wrap gap-2">
+        {% for skill in job.get_skills_list %}
+        <span class="bg-blue-50 text-blue-700 text-sm px-3 py-1 rounded-full">{{ skill }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Description -->
+    <div class="detail-section detail-description bg-white rounded-xl p-8 shadow-sm border">
+      <h2 class="text-xl font-bold text-slate-900 mb-4">Mô tả công việc</h2>
+      <div class="text-slate-700 leading-relaxed whitespace-pre-line">{{ job.description }}</div>
+    </div>
+
+    {% if job.requirements %}
+    <div class="detail-section detail-requirements bg-white rounded-xl p-8 shadow-sm border">
+      <h2 class="text-xl font-bold text-slate-900 mb-4">Yêu cầu ứng viên</h2>
+      <div class="text-slate-700 leading-relaxed whitespace-pre-line">{{ job.requirements }}</div>
+    </div>
+    {% endif %}
+
+    {% if job.benefits %}
+    <div class="detail-section detail-benefits bg-white rounded-xl p-8 shadow-sm border">
+      <h2 class="text-xl font-bold text-slate-900 mb-4">Quyền lợi & Phúc lợi</h2>
+      <div class="text-slate-700 leading-relaxed whitespace-pre-line">{{ job.benefits }}</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Sidebar -->
+  <div class="space-y-6 self-start">
+    <!-- Apply Card -->
+    <div class="apply-panel bg-white rounded-xl p-6 shadow-sm border">
+      {% if user.is_authenticated and user.role == 'student' %}
+        {% if has_applied %}
+        <div class="text-center py-4">
+          <span class="material-symbols-outlined text-4xl text-green-600">check_circle</span>
+          <p class="font-semibold text-green-700 mt-2">Đã ứng tuyển</p>
+          <a href="{% url 'my_applications' %}" class="mt-3 block text-blue-700 hover:underline text-sm">Xem đơn ứng tuyển</a>
+        </div>
+        {% elif job.is_full %}
+        <div class="block w-full bg-slate-200 text-slate-500 py-3 rounded-lg font-semibold text-center mb-3 cursor-not-allowed">Đã đủ số lượng ứng tuyển</div>
+        {% else %}
+        <a href="{% url 'apply_job' job.pk %}" class="block w-full bg-blue-700 text-white py-3 rounded-lg font-semibold hover:bg-blue-800 transition text-center mb-3">
+          <span class="material-symbols-outlined text-base align-middle mr-1">send</span>Ứng tuyển ngay
+        </a>
+        {% endif %}
+        <form method="post" action="{% url 'toggle_save_job' job.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="w-full border-2 {% if is_saved %}border-orange-500 text-orange-600 bg-orange-50{% else %}border-slate-300 text-slate-600 hover:border-blue-700 hover:text-blue-700{% endif %} py-3 rounded-lg font-semibold transition text-center">
+            <span class="material-symbols-outlined text-base align-middle mr-1">{% if is_saved %}bookmark{% else %}bookmark_border{% endif %}</span>
+            {% if is_saved %}Đã lưu{% else %}Lưu việc làm{% endif %}
+          </button>
+        </form>
+        <form method="post" action="{% url 'start_conversation_employer' job.employer.pk %}" class="mt-3">
+          {% csrf_token %}
+          <button type="submit" class="w-full border-2 border-blue-200 text-primary bg-blue-50 hover:border-blue-400 hover:bg-blue-100 py-3 rounded-lg font-semibold transition text-center">
+            <span class="material-symbols-outlined text-base align-middle mr-1">forum</span>
+            Nhắn tin nhà tuyển dụng
+          </button>
+        </form>
+      {% elif not user.is_authenticated %}
+        <p class="text-slate-600 text-sm mb-4 text-center">Đăng nhập để ứng tuyển vị trí này</p>
+        <a href="{% url 'login' %}?next={{ request.path }}" class="block w-full bg-blue-700 text-white py-3 rounded-lg font-semibold hover:bg-blue-800 transition text-center">Đăng nhập & Ứng tuyển</a>
+      {% endif %}
+
+      <!-- Company Info -->
+      <div class="{% if not user.is_authenticated or user.role == 'student' %}mt-6 pt-6 border-t{% endif %}">
+        <h3 class="font-semibold text-slate-900 mb-3">Về công ty</h3>
+        <div class="flex items-center gap-3 mb-2">
+          <div class="w-12 h-12 rounded-xl border border-purple-100 bg-white flex items-center justify-center flex-shrink-0 overflow-hidden">
+            {% if job.employer.logo %}<img src="{{ job.employer.logo.url }}" alt="" class="w-full h-full object-contain"/>{% else %}<span class="material-symbols-outlined text-blue-700">business</span>{% endif %}
+          </div>
+          <p class="font-bold text-blue-900">{{ job.employer.company_name }}</p>
+        </div>
+        {% if job.employer.industry %}<p class="text-sm text-slate-600">{{ job.employer.industry }}</p>{% endif %}
+        {% if job.employer.website %}<a href="{{ job.employer.website }}" target="_blank" class="text-sm text-blue-700 hover:underline">{{ job.employer.website }}</a>{% endif %}
+        {% if job.employer.address %}<p class="text-sm text-slate-600 mt-1">{{ job.employer.address }}</p>{% endif %}
+      </div>
+    </div>
+
+    <!-- Related Jobs -->
+    {% if related_jobs %}
+    <div class="related-jobs-panel bg-white rounded-xl p-6 shadow-sm border">
+      <h3 class="font-semibold text-slate-900 mb-4">Việc làm khác từ {{ job.employer.company_name }}</h3>
+      <div class="space-y-3">
+        {% for rjob in related_jobs %}
+        <a href="{% url 'job_detail' rjob.pk %}" class="block p-3 rounded-lg hover:bg-slate-50 transition">
+          <p class="font-semibold text-blue-900 text-sm">{{ rjob.title }}</p>
+          <p class="text-xs text-slate-500">{{ rjob.location }} · {{ rjob.get_salary_display }}</p>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+</div>
+{% endblock %}

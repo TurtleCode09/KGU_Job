@@ -1,0 +1,96 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Quản lý tin tuyển dụng - Admin{% endblock %}
+
+{% block admin_content %}
+<div class="flex items-center justify-between mb-8">
+  <h1 class="text-4xl font-bold text-slate-900">Quản lý tin tuyển dụng</h1>
+</div>
+
+<!-- Filter -->
+<div class="bg-white rounded-xl p-4 shadow-sm border mb-6">
+  <form method="get" class="flex gap-4 flex-wrap items-end">
+    <div>
+      <label class="block text-sm font-semibold text-slate-700 mb-1">Trạng thái</label>
+      <select name="status" class="px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700">
+        <option value="">Tất cả</option>
+        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Chờ duyệt</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Đang tuyển</option>
+        <option value="closed" {% if status_filter == 'closed' %}selected{% endif %}>Đã đóng</option>
+        <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Từ chối</option>
+      </select>
+    </div>
+    <button type="submit" class="bg-blue-700 text-white px-5 py-2 rounded-lg font-semibold hover:bg-blue-800 transition">Lọc</button>
+    {% if status_filter %}
+    <a href="{% url 'admin_jobs' %}" class="bg-slate-200 text-slate-700 px-5 py-2 rounded-lg font-semibold hover:bg-slate-300 transition">Xóa bộ lọc</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 border-b">
+        <tr>
+          <th class="text-left py-4 px-6 font-semibold text-slate-700">Chức vụ</th>
+          <th class="text-left py-4 px-6 font-semibold text-slate-700">Công ty</th>
+          <th class="text-left py-4 px-6 font-semibold text-slate-700">Loại hình</th>
+          <th class="text-left py-4 px-6 font-semibold text-slate-700">Ngày đăng</th>
+          <th class="text-left py-4 px-6 font-semibold text-slate-700">Trạng thái</th>
+          <th class="text-left py-4 px-6 font-semibold text-slate-700">Hành động</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in jobs %}
+        <tr class="border-b hover:bg-slate-50">
+          <td class="py-4 px-6 font-medium">
+            {% if job.status == 'active' %}
+            <a href="{% url 'job_detail' job.pk %}" target="_blank" class="text-blue-700 hover:underline">{{ job.title }}</a>
+            {% else %}
+            <span class="text-slate-800">{{ job.title }}</span>
+            {% endif %}
+            {% if job.rejection_reason %}
+            <p class="text-xs text-red-600 mt-1">Lý do: {{ job.rejection_reason }}</p>
+            {% endif %}
+          </td>
+          <td class="py-4 px-6 text-slate-700">{{ job.employer.company_name }}</td>
+          <td class="py-4 px-6 text-slate-500">{{ job.get_job_type_display }}</td>
+          <td class="py-4 px-6 text-slate-500">{{ job.created_at|date:"d/m/Y" }}</td>
+          <td class="py-4 px-6">
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold
+              {% if job.status == 'active' %}bg-green-100 text-green-700
+              {% elif job.status == 'pending' %}bg-orange-100 text-orange-700
+              {% elif job.status == 'rejected' %}bg-red-100 text-red-700
+              {% else %}bg-slate-100 text-slate-600{% endif %}">
+              {{ job.get_status_display }}
+            </span>
+          </td>
+          <td class="py-4 px-6">
+            {% if job.status == 'pending' %}
+            <form method="post" action="{% url 'approve_job' job.pk %}" class="inline-block">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="approve">
+              <button type="submit" class="text-green-600 hover:text-green-800 font-semibold mr-2" title="Duyệt">
+                <span class="material-symbols-outlined text-xl align-middle">check_circle</span>
+              </button>
+            </form>
+            <form method="post" action="{% url 'approve_job' job.pk %}" class="inline-flex items-center gap-2">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="reject">
+              <input name="rejection_reason" required class="w-40 px-2 py-1 border border-slate-300 rounded text-xs focus:outline-none focus:ring-1 focus:ring-red-500" placeholder="Lý do từ chối">
+              <button type="submit" class="text-red-600 hover:text-red-800 font-semibold" title="Từ chối">
+                <span class="material-symbols-outlined text-xl align-middle">cancel</span>
+              </button>
+            </form>
+            {% else %}
+            <span class="text-slate-400 text-xs">-</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="py-12 text-center text-slate-500">Không tìm thấy tin tuyển dụng nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
