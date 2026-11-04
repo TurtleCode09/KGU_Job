@@ -38,7 +38,6 @@ class UserManager(BaseUserManager):
         extra_fields.setdefault('role', 'admin')
         extra_fields.setdefault('is_staff', True)
         extra_fields.setdefault('is_superuser', True)
-        extra_fields.setdefault('is_verified', True)
 
         if extra_fields.get('role') != 'admin':
             raise ValueError('Superuser phải có vai trò admin')
@@ -60,8 +59,6 @@ class User(AbstractBaseUser, PermissionsMixin):
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='student')
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
-    is_verified = models.BooleanField(default=False)
-    is_banned = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -69,8 +66,30 @@ class User(AbstractBaseUser, PermissionsMixin):
     REQUIRED_FIELDS = []
     objects = UserManager()
 
+    class Meta:
+        db_table = 'users'
+
     def __str__(self):
         return self.email
+
+    @property
+    def is_banned(self):
+        """Tài khoản bị khóa = không còn hoạt động (is_active=False)."""
+        return not self.is_active
+
+    @property
+    def display_name(self):
+        """Tên hiển thị: họ tên sinh viên / tên công ty / tên admin; thiếu thì dùng phần đầu email."""
+        try:
+            if self.role == 'student':
+                name = self.student_profile.full_name
+            elif self.role == 'employer':
+                name = self.employer_profile.company_name
+            else:
+                name = self.admin_profile.full_name
+        except Exception:
+            name = ''
+        return (name or '').strip() or self.email.split('@')[0]
 
 
 class Skill(models.Model):
@@ -78,6 +97,7 @@ class Skill(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        db_table = 'skills'
         ordering = ['name']
 
     def __str__(self):
@@ -93,13 +113,38 @@ class Student(models.Model):
     graduation_year = models.IntegerField(null=True, blank=True)
     gpa = models.DecimalField(max_digits=3, decimal_places=2, null=True, blank=True)
     skills = models.TextField(blank=True, help_text='Danh sách kỹ năng, phân cách bằng dấu phẩy')
-    skill_tags = models.ManyToManyField(Skill, blank=True, related_name='students')
+    skill_tags = models.ManyToManyField(Skill, blank=True, related_name='students', db_table='student_skills')
     bio = models.TextField(blank=True)
     avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
     cv_file = models.FileField(upload_to='cvs/', blank=True, null=True)
     address = models.CharField(max_length=300, blank=True)
 
+    @property
+    def cv_filename(self):
+        import os
+        return os.path.basename(self.cv_file.name) if self.cv_file else ''
+
+    def profile_completion(self, has_online_cv=False):
+        """Trả về (phần trăm hoàn thiện, danh sách mục còn thiếu)."""
+        checks = [
+            ('Họ tên', bool((self.full_name or '').strip())),
+            ('Số điện thoại', bool((self.phone or '').strip())),
+            ('Mã sinh viên', bool((self.student_id or '').strip())),
+            ('Địa chỉ', bool((self.address or '').strip())),
+            ('Chuyên ngành', bool((self.major or '').strip())),
+            ('Năm tốt nghiệp', self.graduation_year is not None),
+            ('GPA', self.gpa is not None),
+            ('Kỹ năng', bool((self.skills or '').strip())),
+            ('Giới thiệu', bool((self.bio or '').strip())),
+            ('Ảnh đại diện', bool(self.avatar)),
+            ('CV', bool(self.cv_file) or has_online_cv),
+        ]
+        missing = [label for label, ok in checks if not ok]
+        percent = int(round((len(checks) - len(missing)) * 100 / len(checks)))
+        return percent, missing
+
     class Meta:
+        db_table = 'students'
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(gpa__isnull=True) | (models.Q(gpa__gte=0) & models.Q(gpa__lte=4)),
@@ -134,6 +179,9 @@ class Employer(models.Model):
     is_verified = models.BooleanField(default=False)
     contact_person = models.CharField(max_length=200, blank=True)
 
+    class Meta:
+        db_table = 'employers'
+
     def __str__(self):
         return self.company_name
 
@@ -141,6 +189,9 @@ class Employer(models.Model):
 class AdminProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='admin_profile')
     full_name = models.CharField(max_length=200)
+
+    class Meta:
+        db_table = 'admin_profiles'
 
     def __str__(self):
         return self.full_name
@@ -162,6 +213,9 @@ class CVProfile(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        db_table = 'cvs'
+
     def __str__(self):
         return f"CV của {self.student.full_name}"
 
@@ -182,6 +236,7 @@ class CVExperience(models.Model):
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
+        db_table = 'cv_experiences'
         ordering = ['order', '-start_date']
 
     def __str__(self):
@@ -201,6 +256,7 @@ class CVEducation(models.Model):
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
+        db_table = 'cv_educations'
         ordering = ['order', '-start_year']
 
     def __str__(self):
@@ -218,29 +274,8 @@ class CVCertification(models.Model):
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
+        db_table = 'cv_certifications'
         ordering = ['order', '-issue_date']
 
     def __str__(self):
         return self.name
-
-
-class EmailOTP(models.Model):
-    """Mã xác nhận OTP gửi qua email để đăng nhập không cần mật khẩu"""
-    email = models.EmailField(db_index=True)
-    code = models.CharField(max_length=6)
-    created_at = models.DateTimeField(auto_now_add=True)
-    expires_at = models.DateTimeField()
-    is_used = models.BooleanField(default=False)
-    attempts = models.PositiveIntegerField(default=0)
-
-    class Meta:
-        ordering = ['-created_at']
-        verbose_name = 'Mã xác nhận Email'
-        verbose_name_plural = 'Mã xác nhận Email'
-
-    def __str__(self):
-        return f"{self.email} - {self.code} ({'Đã dùng' if self.is_used else 'Chưa dùng'})"
-
-    def is_valid(self):
-        from django.utils import timezone
-        return not self.is_used and timezone.now() <= self.expires_at and self.attempts < 5

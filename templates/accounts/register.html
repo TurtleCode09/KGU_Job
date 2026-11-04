@@ -1,272 +1,252 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}Đăng ký - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
+
 {% block extra_style %}
-  .login-bg {
-    background: linear-gradient(135deg, #4b209d 0%, #652bc6 50%, #8350e2 100%);
-    background-size: 200% 200%;
-    animation: gradient-shift 8s ease infinite;
-  }
-  .glass-panel {
-    background: rgba(255,255,255,0.08);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255,255,255,0.15);
-  }
-  .glass-card {
-    background: rgba(255,255,255,0.06);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255,255,255,0.12);
-    transition: all 0.3s ease;
-  }
-  .glass-card:hover {
-    background: rgba(255,255,255,0.12);
-    border-color: rgba(255,255,255,0.22);
-    transform: translateY(-2px);
-  }
+/* ===== Trang đăng ký — màu lấy từ logo KGU: navy #15559a, xanh ngọc #00a8b5, cam #f37021 ===== */
+.rg { --navy:#15559a; --navy-d:#0a2544; --teal:#00a8b5; --teal-d:#008e9b; --orange:#f37021; --orange-d:#d95a10; --line:#dbe8f4; --ink:#1b2f4b; --muted:#5b7494; --bad:#d92d20;
+  min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); background: #f4f8fc; font-family: 'Inter', sans-serif; }
+.rg, .rg * { box-sizing: border-box; }
+.rg .material-symbols-outlined { font-size: 1.25rem; line-height: 1; }
+@media (min-width: 1024px) { .rg { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+
+/* --- Cột trái: thương hiệu --- */
+.rg-aside { display: none; position: relative; overflow: hidden; color: #fff; padding: 3rem; flex-direction: column; justify-content: center;
+  background: radial-gradient(circle at 88% 10%, rgba(0,168,181,.55), transparent 26rem), radial-gradient(circle at 8% 92%, rgba(243,112,33,.38), transparent 23rem), linear-gradient(155deg, #0a2544 0%, #12447d 48%, #15559a 100%); }
+.rg-aside::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 38px 38px; }
+@media (min-width: 1024px) { .rg-aside { display: flex; position: sticky; top: 0; height: 100vh; } }
+.rg-aside-inner { position: relative; z-index: 1; max-width: 30rem; margin: 0 auto; width: 100%; }
+.rg-brand { display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit; }
+.rg-brand-logo { flex: none; height: 4.5rem; padding: .3rem; background: #fff; border-radius: 1.1rem; box-shadow: 0 14px 34px rgba(0,0,0,.3); }
+.rg-brand-logo img { height: 100%; width: auto; display: block; border-radius: .8rem; }
+.rg-brand-text { padding-left: 1rem; border-left: 3px solid var(--teal); line-height: 1.2; font-family: 'Manrope','Inter',sans-serif; }
+.rg-brand-text b { display: block; font-size: 1rem; font-weight: 800; letter-spacing: -.01em; }
+.rg-brand-text strong { display: block; font-size: 1.3rem; font-weight: 800; color: #ff9a55; }
+.rg-brand-text small { display: block; margin-top: .25rem; font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8fe3ea; }
+.rg-hero { margin: 3rem 0 .75rem; font-family: 'Manrope','Inter',sans-serif; font-size: 2.6rem; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; }
+.rg-hero span { background: linear-gradient(90deg, #6fe3ec, #ffb27a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+.rg-lead { margin: 0 0 2rem; font-size: 1.05rem; line-height: 1.6; color: #cfe3f5; }
+.rg-feats { display: grid; gap: .85rem; }
+.rg-feat { display: flex; align-items: flex-start; gap: 1rem; padding: 1rem 1.1rem; border-radius: 1.1rem; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(8px); transition: transform .25s ease, background-color .25s ease; }
+.rg-feat:hover { transform: translateY(-2px); background: rgba(255,255,255,.13); }
+.rg-feat-ico { flex: none; width: 2.6rem; height: 2.6rem; display: flex; align-items: center; justify-content: center; border-radius: .85rem; background: rgba(0,168,181,.28); color: #7fe9f0; }
+.rg-feat:nth-child(2) .rg-feat-ico { background: rgba(243,112,33,.3); color: #ffb27a; }
+.rg-feat:nth-child(3) .rg-feat-ico { background: rgba(255,255,255,.18); color: #fff; }
+.rg-feat h3 { margin: 0 0 .2rem; font-size: 1rem; font-weight: 700; }
+.rg-feat p { margin: 0; font-size: .85rem; line-height: 1.5; color: #bcd6ee; }
+
+/* --- Cột phải: biểu mẫu --- */
+.rg-main { display: flex; justify-content: center; align-items: flex-start; padding: 2rem 1.25rem 3rem;
+  background: linear-gradient(rgba(21,85,154,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(21,85,154,.03) 1px, transparent 1px), radial-gradient(circle at 90% 5%, rgba(0,168,181,.14), transparent 24rem), #f4f8fc; background-size: 38px 38px, 38px 38px, auto, auto; }
+@media (min-width: 1024px) { .rg-main { align-items: center; padding: 2.5rem 3rem; } }
+.rg-card { width: 100%; max-width: 34rem; padding: 2rem; background: #fff; border: 1px solid rgba(185,221,247,.9); border-radius: 1.75rem; box-shadow: 0 24px 70px rgba(10,37,68,.12); }
+@media (max-width: 520px) { .rg-card { padding: 1.4rem 1.15rem; border-radius: 1.4rem; } }
+.rg-back { display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; font-weight: 600; color: var(--muted); text-decoration: none; }
+.rg-back:hover { color: var(--navy); }
+.rg-mobile-brand { display: flex; align-items: center; gap: .75rem; margin: 1rem 0 0; text-decoration: none; }
+.rg-mobile-brand img { height: 3.25rem; width: auto; border-radius: .8rem; border: 1px solid var(--line); }
+.rg-mobile-brand span { font-family: 'Manrope','Inter',sans-serif; font-size: .8rem; font-weight: 800; line-height: 1.2; color: var(--navy-d); text-transform: uppercase; }
+.rg-mobile-brand span b { color: var(--orange); }
+@media (min-width: 1024px) { .rg-mobile-brand { display: none; } }
+.rg-title { margin: 1.25rem 0 .25rem; font-family: 'Manrope','Inter',sans-serif; font-size: 1.75rem; line-height: 1.2; font-weight: 800; color: var(--navy-d); letter-spacing: -.02em; }
+.rg-sub { margin: 0 0 1.5rem; font-size: .92rem; color: var(--muted); }
+
+.rg-label { display: block; margin: 0 0 .4rem; font-size: .78rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #2c4466; }
+.rg-label i { color: var(--bad); font-style: normal; }
+
+/* chọn vai trò */
+.rg-roles { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: 1.25rem; }
+.rg-role { position: relative; display: block; cursor: pointer; }
+.rg-role input { position: absolute; opacity: 0; pointer-events: none; }
+.rg-role-card { display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: .9rem .75rem; border: 2px solid var(--line); border-radius: 1.1rem; background: #fff; color: var(--muted); text-align: center; transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease, color .2s ease, transform .2s ease; }
+.rg-role-card .material-symbols-outlined { font-size: 2rem; }
+.rg-role-card b { font-size: .92rem; color: inherit; }
+.rg-role-card small { font-size: .72rem; line-height: 1.3; color: #8aa0ba; }
+.rg-role:hover .rg-role-card { border-color: #9fc2e4; transform: translateY(-1px); }
+.rg-role input:checked + .rg-role-card { border-color: var(--navy); background: linear-gradient(135deg, #e8f2fb, #fff); color: var(--navy); box-shadow: 0 10px 24px rgba(21,85,154,.18); }
+.rg-role input:checked + .rg-role-card .material-symbols-outlined { color: var(--teal-d); }
+.rg-role input:checked + .rg-role-card small { color: var(--muted); }
+.rg-role input:checked + .rg-role-card::after { content: '✓'; position: absolute; top: .45rem; right: .45rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--orange); color: #fff; font-size: .75rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.rg-role input:focus-visible + .rg-role-card { outline: 3px solid rgba(0,168,181,.5); outline-offset: 2px; }
+
+/* lưới ô nhập */
+.rg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.rg-full { grid-column: 1 / -1; }
+@media (max-width: 560px) { .rg-grid { grid-template-columns: minmax(0, 1fr); } }
+.rg[data-role="student"] .rg-employer { display: none; }
+.rg-control { position: relative; }
+.rg-control > .material-symbols-outlined { position: absolute; left: .95rem; top: 50%; transform: translateY(-50%); color: #7d9bbd; pointer-events: none; transition: color .2s ease; }
+.rg-control:focus-within > .material-symbols-outlined { color: var(--navy); }
+.rg .rg-input { display: block; width: 100%; height: 3rem; padding: 0 1rem 0 2.9rem; border: 1.5px solid #c9dcef; border-radius: .9rem; background-color: #f6faff; color: var(--ink); font-family: inherit; font-size: .95rem; box-shadow: none; transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease; }
+.rg .rg-input::placeholder { color: #9db0c7; }
+.rg .rg-input:hover { border-color: #9fc2e4; }
+.rg .rg-input:focus { outline: none; border-color: var(--teal); background-color: #fff; box-shadow: 0 0 0 4px rgba(0,168,181,.16); }
+.rg .rg-input.has-eye { padding-right: 3rem; }
+.rg-eye { position: absolute; right: .5rem; top: 50%; transform: translateY(-50%); width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center; border: 0; border-radius: .6rem; background: transparent; color: #7d9bbd; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+.rg-eye:hover { background: #e8f2fb; color: var(--navy); }
+.rg-eye:focus-visible { outline: 3px solid rgba(0,168,181,.5); }
+.rg-eye .material-symbols-outlined { position: static; transform: none; color: inherit; }
+.rg-hint { margin: .4rem 0 0; font-size: .75rem; line-height: 1.45; color: var(--muted); }
+.rg-error { margin: .35rem 0 0; font-size: .78rem; font-weight: 600; color: var(--bad); }
+.rg-alert { display: flex; align-items: flex-start; gap: .5rem; padding: .8rem 1rem; border-radius: 1rem; background: #fef3f2; border: 1px solid #fecdca; color: var(--bad); font-size: .85rem; font-weight: 600; }
+.rg-alert .material-symbols-outlined { flex: none; font-size: 1.15rem; }
+
+.rg-submit { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; height: 3.4rem; margin-top: .25rem; border: 0; border-radius: 1rem; cursor: pointer; font-family: inherit; font-size: 1.05rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, #ff8a3d, #f37021 55%, #d95a10); box-shadow: 0 14px 30px rgba(243,112,33,.36); transition: transform .2s ease, box-shadow .2s ease; }
+.rg-submit:hover { transform: translateY(-2px); box-shadow: 0 18px 36px rgba(243,112,33,.45); }
+.rg-submit:focus-visible { outline: 3px solid rgba(0,168,181,.55); outline-offset: 3px; }
+.rg-or { display: flex; align-items: center; gap: .75rem; margin: 1.5rem 0 1rem; font-size: .75rem; font-weight: 700; letter-spacing: .1em; color: #9db0c7; }
+.rg-or::before, .rg-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.rg-login { margin: 0; text-align: center; font-size: .92rem; color: var(--muted); }
+.rg-login a { color: var(--navy); font-weight: 800; text-decoration: none; }
+.rg-login a:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .rg * { transition: none !important; } }
 {% endblock %}
 
 {% block body %}
-<div class="min-h-screen flex">
-  <!-- Left Branding -->
-  <div class="login-bg hidden lg:flex lg:w-1/2 flex-col justify-center items-center p-12 text-white relative overflow-hidden">
-    <div class="absolute inset-0 overflow-hidden pointer-events-none">
-      <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-white opacity-5 blur-3xl animate-float"></div>
-      <div class="absolute bottom-10 right-0 w-80 h-80 rounded-full bg-cyan-400 opacity-10 blur-3xl animate-float" style="animation-delay:3s"></div>
-    </div>
-    <div class="relative z-10 text-center max-w-lg">
-      <div class="flex items-center justify-center gap-4 mb-10 animate-fade-down">
-        <img src="{% static 'images/logo.jpg' %}" alt="Logo" class="h-16 w-auto rounded-2xl shadow-2xl object-contain"/>
-        <div class="text-left">
-          <p class="text-xl sm:text-2xl font-extrabold tracking-tight uppercase leading-tight">WEBSITE TÌM KIẾM VIỆC LÀM <span class="text-secondary">SINH VIÊN KGU</span></p>
-          <p class="text-blue-200 text-xs font-bold tracking-wider uppercase mt-1">Trường Đại học Kiên Giang</p>
+<div class="rg" id="register-root" data-role="{% if form.role.value == 'employer' %}employer{% else %}student{% endif %}">
+
+  <!-- ============ Trái: thương hiệu ============ -->
+  <aside class="rg-aside" aria-hidden="false">
+    <div class="rg-aside-inner">
+      <a href="{% url 'home' %}" class="rg-brand">
+        <span class="rg-brand-logo"><img src="{% static 'images/logo.jpg' %}" alt="Logo Trường Đại học Kiên Giang"/></span>
+        <span class="rg-brand-text"><b>WEBSITE TÌM KIẾM VIỆC LÀM</b><strong>SINH VIÊN KGU</strong><small>Trường Đại học Kiên Giang</small></span>
+      </a>
+
+      <h2 class="rg-hero">Kết nối tương lai,<br/><span>đón đầu cơ hội</span></h2>
+      <p class="rg-lead">Tạo tài khoản trong một phút để tìm việc làm, thực tập phù hợp với ngành học, hoặc tiếp cận ứng viên tiềm năng.</p>
+
+      <div class="rg-feats">
+        <div class="rg-feat">
+          <span class="rg-feat-ico"><span class="material-symbols-outlined">school</span></span>
+          <div><h3>Dành cho sinh viên</h3><p>Tạo CV trực tuyến, ứng tuyển nhanh và theo dõi từng đơn ngay trên website.</p></div>
         </div>
-      </div>
-      <h2 class="text-5xl font-bold mb-6 animate-fade-up tracking-tight">Bắt đầu hành trình! 🚀</h2>
-      <p class="text-blue-100 text-xl mb-12 animate-fade-up delay-100">Tạo tài khoản và tìm kiếm cơ hội việc làm lý tưởng</p>
-      <div class="space-y-4 text-left animate-fade-up delay-200">
-        <div class="flex items-start gap-4 p-5 glass-card rounded-2xl">
-          <div class="w-10 h-10 rounded-lg bg-white bg-opacity-10 flex items-center justify-center flex-shrink-0">
-            <span class="material-symbols-outlined text-cyan-300">school</span>
-          </div>
-          <div>
-            <p class="font-semibold text-lg mb-0.5">Dành cho Sinh Viên</p>
-            <p class="text-blue-200 text-sm leading-relaxed">Đăng ký với email sinh viên KGU để nhận ưu tiên kết nối việc làm</p>
-          </div>
+        <div class="rg-feat">
+          <span class="rg-feat-ico"><span class="material-symbols-outlined">business</span></span>
+          <div><h3>Dành cho doanh nghiệp</h3><p>Đăng tin tuyển dụng và tiếp cận hàng ngàn sinh viên chất lượng.</p></div>
         </div>
-        <div class="flex items-start gap-4 p-5 glass-card rounded-2xl">
-          <div class="w-10 h-10 rounded-lg bg-white bg-opacity-10 flex items-center justify-center flex-shrink-0">
-            <span class="material-symbols-outlined text-cyan-300">business</span>
-          </div>
-          <div>
-            <p class="font-semibold text-lg mb-0.5">Dành cho Doanh Nghiệp</p>
-            <p class="text-blue-200 text-sm leading-relaxed">Tiếp cận hàng ngàn ứng viên tiềm năng chất lượng cao</p>
-          </div>
-        </div>
-        <div class="flex items-start gap-4 p-5 glass-card rounded-2xl">
-          <div class="w-10 h-10 rounded-lg bg-white bg-opacity-10 flex items-center justify-center flex-shrink-0">
-            <span class="material-symbols-outlined text-cyan-300">shield</span>
-          </div>
-          <div>
-            <p class="font-semibold text-lg mb-0.5">Miễn phí & Bảo mật</p>
-            <p class="text-blue-200 text-sm leading-relaxed">Thông tin cá nhân được bảo vệ, đăng ký hoàn toàn miễn phí</p>
-          </div>
+        <div class="rg-feat">
+          <span class="rg-feat-ico"><span class="material-symbols-outlined">verified_user</span></span>
+          <div><h3>Miễn phí &amp; bảo mật</h3><p>Thông tin cá nhân được bảo vệ, đăng ký hoàn toàn miễn phí.</p></div>
         </div>
       </div>
     </div>
-  </div>
+  </aside>
 
-  <!-- Right Form -->
-  <div class="w-full lg:w-1/2 flex flex-col justify-center items-center px-6 py-12 bg-white overflow-y-auto">
-    <div class="w-full max-w-md animate-fade-right">
-      <!-- Header -->
-      <div class="text-center mb-8">
-        <a href="{% url 'home' %}" class="inline-flex items-center gap-2 text-slate-500 hover:text-blue-700 text-sm mb-6 transition-colors">
-          <span class="material-symbols-outlined text-base">arrow_back</span> Về trang chủ
-        </a>
-        <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-blue-50 mb-6 animate-bounce-in shadow-sm">
-          <span class="material-symbols-outlined text-4xl text-blue-700">person_add</span>
-        </div>
-        <h1 class="text-3xl font-bold text-slate-900 mb-2">Tạo tài khoản</h1>
-        <p class="text-slate-500">Điền thông tin để bắt đầu hành trình sự nghiệp</p>
-      </div>
+  <!-- ============ Phải: biểu mẫu ============ -->
+  <main class="rg-main">
+    <div class="rg-card">
+      <a href="{% url 'home' %}" class="rg-back"><span class="material-symbols-outlined">arrow_back</span>Về trang chủ</a>
+      <a href="{% url 'home' %}" class="rg-mobile-brand"><img src="{% static 'images/logo.jpg' %}" alt="Logo KGU"/><span>Website tìm kiếm việc làm <b>sinh viên KGU</b></span></a>
 
-      <!-- Form -->
-      <form class="space-y-4" method="post">
+      <h1 class="rg-title">Tạo tài khoản</h1>
+      <p class="rg-sub">Chọn loại tài khoản và điền thông tin cơ bản. Các thông tin khác bạn có thể bổ sung sau trong hồ sơ.</p>
+
+      <form method="post" novalidate>
         {% csrf_token %}
 
-        <!-- Loại tài khoản -->
-        <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-3">Bạn là</label>
-          <div class="grid grid-cols-2 gap-3" id="role-selector">
-            <label class="cursor-pointer">
-              <input type="radio" name="role" value="student" class="sr-only" id="role-student" {% if form.role.value != 'employer' %}checked{% endif %}>
-              <div class="role-card flex flex-col items-center gap-2 p-4 border-2 border-blue-600 bg-blue-50 rounded-xl transition-all" id="card-student">
-                <span class="material-symbols-outlined text-3xl text-blue-700">school</span>
-                <span class="text-sm font-semibold text-blue-800">Sinh viên</span>
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="role" value="employer" class="sr-only" id="role-employer" {% if form.role.value == 'employer' %}checked{% endif %}>
-              <div class="role-card flex flex-col items-center gap-2 p-4 border-2 border-slate-200 bg-white rounded-xl transition-all" id="card-employer">
-                <span class="material-symbols-outlined text-3xl text-slate-500">business</span>
-                <span class="text-sm font-semibold text-slate-600">Doanh nghiệp</span>
-              </div>
-            </label>
-          </div>
+        <span class="rg-label">Bạn là</span>
+        <div class="rg-roles" role="radiogroup" aria-label="Loại tài khoản">
+          <label class="rg-role">
+            <input type="radio" name="role" value="student" id="role-student" {% if form.role.value != 'employer' %}checked{% endif %}/>
+            <span class="rg-role-card"><span class="material-symbols-outlined">school</span><b>Sinh viên</b><small>Tìm việc &amp; thực tập</small></span>
+          </label>
+          <label class="rg-role">
+            <input type="radio" name="role" value="employer" id="role-employer" {% if form.role.value == 'employer' %}checked{% endif %}/>
+            <span class="rg-role-card"><span class="material-symbols-outlined">business</span><b>Doanh nghiệp</b><small>Đăng tin tuyển dụng</small></span>
+          </label>
         </div>
 
-        <!-- Họ tên -->
-        <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-2">Họ và Tên</label>
-          <div class="relative">
-            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">badge</span>
-            {{ form.full_name }}
-          </div>
-        </div>
-
-        <!-- Email -->
-        <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-2">Email</label>
-          <div class="relative">
-            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">mail</span>
-            {{ form.email }}
-          </div>
-        </div>
-
-        <!-- Số điện thoại -->
-        <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-2">Số điện thoại</label>
-          <div class="relative">
-            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">call</span>
-            {{ form.phone }}
-          </div>
-        </div>
-
-        <div id="student-fields" class="space-y-4">
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-2">Mã sinh viên</label>
-            {{ form.student_id }}
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-2">Chuyên ngành</label>
-            {{ form.major }}
-          </div>
-        </div>
-
-        <div id="employer-fields" class="space-y-4 hidden">
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-2">Tên doanh nghiệp <span class="text-red-500">*</span></label>
-            {{ form.company_name }}
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-2">Lĩnh vực hoạt động</label>
-            {{ form.industry }}
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-2">Địa chỉ doanh nghiệp</label>
-            {{ form.address }}
-          </div>
-        </div>
-
-        <!-- Mật khẩu -->
-        <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-2">Mật khẩu</label>
-          <div class="relative">
-            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">lock</span>
-            {{ form.password1 }}
-          </div>
-        </div>
-
-        <!-- Xác nhận mật khẩu -->
-        <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-2">Xác nhận mật khẩu</label>
-          <div class="relative">
-            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">lock_reset</span>
-            {{ form.password2 }}
-            <button class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors" onclick="togglePassword()" type="button">
-              <span class="material-symbols-outlined" id="eye-icon">visibility</span>
-            </button>
-          </div>
-        </div>
-
-        {% if form.errors %}
-        <div class="p-4 bg-red-50 border border-red-200 rounded-xl">
-          {% for field in form %}
-            {% for error in field.errors %}
-            <p class="text-red-600 text-sm flex items-center gap-1"><span class="material-symbols-outlined text-base">error</span>{{ error }}</p>
-            {% endfor %}
-          {% endfor %}
-          {% for error in form.non_field_errors %}
-          <p class="text-red-600 text-sm flex items-center gap-1"><span class="material-symbols-outlined text-base">error</span>{{ error }}</p>
-          {% endfor %}
-        </div>
+        {% if form.non_field_errors %}
+        <div class="rg-alert" role="alert" style="margin-bottom:1rem"><span class="material-symbols-outlined">error</span><div>{% for error in form.non_field_errors %}<p style="margin:0">{{ error }}</p>{% endfor %}</div></div>
         {% endif %}
-        <button class="w-full py-3.5 bg-gradient-to-r from-blue-900 to-cyan-700 text-white rounded-xl font-semibold text-base flex items-center justify-center gap-2 shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all" type="submit">
-          <span class="material-symbols-outlined">person_add</span> Tạo tài khoản
-        </button>
+
+        <div class="rg-grid">
+          <!-- Thông tin doanh nghiệp (chỉ hiện khi chọn Doanh nghiệp) -->
+          <div class="rg-full rg-employer">
+            <label class="rg-label" for="id_company_name">Tên doanh nghiệp <i>*</i></label>
+            <div class="rg-control"><span class="material-symbols-outlined">apartment</span>{{ form.company_name }}</div>
+            {% for e in form.company_name.errors %}<p class="rg-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="rg-employer">
+            <label class="rg-label" for="id_industry">Lĩnh vực</label>
+            <div class="rg-control"><span class="material-symbols-outlined">category</span>{{ form.industry }}</div>
+            {% for e in form.industry.errors %}<p class="rg-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="rg-employer">
+            <label class="rg-label" for="id_address">Địa chỉ</label>
+            <div class="rg-control"><span class="material-symbols-outlined">location_on</span>{{ form.address }}</div>
+            {% for e in form.address.errors %}<p class="rg-error">{{ e }}</p>{% endfor %}
+          </div>
+
+          <!-- Thông tin chung -->
+          <div>
+            <label class="rg-label" for="id_full_name"><span id="name-label" data-student="Họ và tên" data-employer="Người liên hệ">Họ và tên</span> <i>*</i></label>
+            <div class="rg-control"><span class="material-symbols-outlined">badge</span>{{ form.full_name }}</div>
+            {% for e in form.full_name.errors %}<p class="rg-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="rg-label" for="id_phone">Số điện thoại <i>*</i></label>
+            <div class="rg-control"><span class="material-symbols-outlined">call</span>{{ form.phone }}</div>
+            {% for e in form.phone.errors %}<p class="rg-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="rg-full">
+            <label class="rg-label" for="id_email">Email <i>*</i></label>
+            <div class="rg-control"><span class="material-symbols-outlined">mail</span>{{ form.email }}</div>
+            {% for e in form.email.errors %}<p class="rg-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="rg-label" for="id_password1">Mật khẩu <i>*</i></label>
+            <div class="rg-control"><span class="material-symbols-outlined">lock</span>{{ form.password1 }}<button type="button" class="rg-eye" id="eye-btn" aria-label="Hiện hoặc ẩn mật khẩu"><span class="material-symbols-outlined" id="eye-icon">visibility</span></button></div>
+            {% for e in form.password1.errors %}<p class="rg-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="rg-label" for="id_password2">Xác nhận mật khẩu <i>*</i></label>
+            <div class="rg-control"><span class="material-symbols-outlined">lock_reset</span>{{ form.password2 }}</div>
+            {% for e in form.password2.errors %}<p class="rg-error">{{ e }}</p>{% endfor %}
+          </div>
+          <p class="rg-hint rg-full" style="margin-top:-.25rem">Mật khẩu tối thiểu 8 ký tự, không quá đơn giản và không chỉ gồm chữ số.</p>
+
+          <div class="rg-full"><button type="submit" class="rg-submit"><span class="material-symbols-outlined">person_add</span>Tạo tài khoản</button></div>
+        </div>
       </form>
 
-      <div class="relative my-8">
-        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
-        <div class="relative flex justify-center text-sm"><span class="px-4 bg-white text-slate-400 font-medium">HOẶC</span></div>
-      </div>
-
-      <p class="text-center text-slate-600">
-        Đã có tài khoản?
-        <a class="text-blue-700 font-bold hover:underline" href="{% url 'login' %}">Đăng nhập ngay →</a>
-      </p>
+      <div class="rg-or">HOẶC</div>
+      <p class="rg-login">Đã có tài khoản? <a href="{% url 'login' %}">Đăng nhập ngay →</a></p>
     </div>
-  </div>
+  </main>
 </div>
-{% endblock %}
 
-{% block extra_script %}
-<style>
-  .input-modern { padding-left: 3rem !important; }
-  .role-card { transition: all 0.2s ease; }
-</style>
 <script>
-function togglePassword() {
-  const inputs = document.querySelectorAll('input[type="password"]');
-  const icon = document.getElementById('eye-icon');
-  inputs.forEach(input => {
-    if (input.type === 'password') {
-      input.type = 'text';
-      icon.textContent = 'visibility_off';
-    } else {
-      input.type = 'password';
-      icon.textContent = 'visibility';
+  (function () {
+    var root = document.getElementById('register-root');
+    var nameLabel = document.getElementById('name-label');
+    var company = document.getElementById('id_company_name');
+    function applyRole(role) {
+      root.dataset.role = role;
+      if (nameLabel) { nameLabel.textContent = nameLabel.dataset[role] || nameLabel.textContent; }
+      if (company) { company.required = (role === 'employer'); }
     }
-  });
-}
+    document.querySelectorAll('input[name="role"]').forEach(function (radio) {
+      radio.addEventListener('change', function () { applyRole(radio.value); });
+    });
+    var checked = document.querySelector('input[name="role"]:checked');
+    applyRole(checked ? checked.value : 'student');
 
-// Role selector visual feedback
-const roleInputs = document.querySelectorAll('input[name="role"]');
-roleInputs.forEach(input => {
-  input.addEventListener('change', () => {
-    // Reset all
-    document.getElementById('card-student').className = 'role-card flex flex-col items-center gap-2 p-4 border-2 border-slate-200 bg-white rounded-xl transition-all';
-    document.getElementById('card-student').querySelector('span.material-symbols-outlined').className = 'material-symbols-outlined text-3xl text-slate-500';
-    document.getElementById('card-student').querySelector('span:last-child').className = 'text-sm font-semibold text-slate-600';
-    document.getElementById('card-employer').className = 'role-card flex flex-col items-center gap-2 p-4 border-2 border-slate-200 bg-white rounded-xl transition-all';
-    document.getElementById('card-employer').querySelector('span.material-symbols-outlined').className = 'material-symbols-outlined text-3xl text-slate-500';
-    document.getElementById('card-employer').querySelector('span:last-child').className = 'text-sm font-semibold text-slate-600';
-
-    // Highlight selected
-    const card = document.getElementById('card-' + input.value);
-    if (card) {
-      card.className = 'role-card flex flex-col items-center gap-2 p-4 border-2 border-blue-600 bg-blue-50 rounded-xl transition-all';
-      card.querySelector('span.material-symbols-outlined').className = 'material-symbols-outlined text-3xl text-blue-700';
-      card.querySelector('span:last-child').className = 'text-sm font-semibold text-blue-800';
+    var eye = document.getElementById('eye-btn');
+    var icon = document.getElementById('eye-icon');
+    var pw1 = document.getElementById('id_password1');
+    var pw2 = document.getElementById('id_password2');
+    if (eye && pw1) {
+      pw1.classList.add('has-eye');
+      eye.addEventListener('click', function () {
+        var show = pw1.type === 'password';
+        pw1.type = show ? 'text' : 'password';
+        if (pw2) { pw2.type = show ? 'text' : 'password'; }
+        icon.textContent = show ? 'visibility_off' : 'visibility';
+      });
     }
-
-    const isEmployer = input.value === 'employer';
-    document.getElementById('student-fields').classList.toggle('hidden', isEmployer);
-    document.getElementById('employer-fields').classList.toggle('hidden', !isEmployer);
-    document.getElementById('id_company_name').required = isEmployer;
-  });
-});
-
-document.querySelector('input[name="role"]:checked')?.dispatchEvent(new Event('change'));
+  })();
 </script>
 {% endblock %}

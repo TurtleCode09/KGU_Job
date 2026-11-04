@@ -1268,6 +1268,11 @@ input[type="file"]::file-selector-button:hover {
 .shimmer-text {
   background: linear-gradient(90deg, #15559a 0%, #00a8b5 45%, #f37021 70%, #15559a 100%);
   background-size: 200% auto;
+  /* `background:` ở trên đặt lại background-clip, nên phải khai báo lại để chữ không bị biến thành khối màu */
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 .hero-kicker {
   color: #15559a;

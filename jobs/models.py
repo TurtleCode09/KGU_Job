@@ -1,4 +1,7 @@
+import re
+
 from django.db import models
+from django.utils import timezone
 from accounts.models import Employer, Skill, User
 
 
@@ -28,7 +31,7 @@ class Job(models.Model):
     salary_max = models.IntegerField(null=True, blank=True)
     slots = models.IntegerField(default=1)
     skills_required = models.TextField(blank=True, help_text='Kỹ năng yêu cầu, phân cách bằng dấu phẩy')
-    skill_tags = models.ManyToManyField(Skill, blank=True, related_name='jobs')
+    skill_tags = models.ManyToManyField(Skill, blank=True, related_name='jobs', db_table='job_skills')
     deadline = models.DateField(null=True, blank=True)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
     rejection_reason = models.TextField(blank=True)
@@ -38,6 +41,7 @@ class Job(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        db_table = 'jobs'
         ordering = ['-created_at']
         constraints = [
             models.CheckConstraint(
@@ -72,9 +76,37 @@ class Job(models.Model):
                 return tag_names
         return [s.strip() for s in self.skills_required.split(',') if s.strip()]
 
+    @staticmethod
+    def _split_lines(text):
+        """Tách văn bản nhiều dòng thành danh sách mục, bỏ ký hiệu đầu dòng (-, *, •, 1.)."""
+        items = []
+        for line in (text or '').splitlines():
+            line = re.sub(r'^\s*(?:[-*•·+]|\d+[.)])\s*', '', line).strip()
+            if line:
+                items.append(line)
+        return items
+
+    def get_requirements_list(self):
+        return self._split_lines(self.requirements)
+
+    def get_benefits_list(self):
+        return self._split_lines(self.benefits)
+
+    def get_deadline_days_left(self):
+        """Số ngày còn lại tới hạn nộp (âm nếu đã quá hạn, None nếu không có hạn)."""
+        if not self.deadline:
+            return None
+        return (self.deadline - timezone.localdate()).days
+
+    def get_slots_remaining_percent(self):
+        if not self.slots:
+            return 0
+        return int(round(self.get_slots_remaining() * 100 / self.slots))
+
     def get_applications_taken(self):
-        """Số lượt ứng tuyển đang chiếm chỗ (đơn bị từ chối thì nhả chỗ ra)."""
-        return sum(1 for a in self.applications.all() if a.status != 'rejected')
+        """Số vị trí đã tuyển: chỉ đơn ở trạng thái "Đã chấp nhận" mới chiếm chỗ.
+        Đơn đổi sang trạng thái khác (hoặc bị từ chối) thì vị trí được trả lại."""
+        return sum(1 for a in self.applications.all() if a.status == 'accepted')
 
     def get_slots_remaining(self):
         return max(self.slots - self.get_applications_taken(), 0)

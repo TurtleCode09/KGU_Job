@@ -181,12 +181,14 @@ class ApplicationActionSecurityTests(TestCase):
 
 
 class JobSlotsRemainingTests(TestCase):
+    """Vị trí chỉ bị trừ khi doanh nghiệp chuyển đơn sang "Đã chấp nhận"."""
+
     def setUp(self):
-        employer_user = User.objects.create_user(
+        self.employer_user = User.objects.create_user(
             email='boss@example.com', password='SecurePass938!', role='employer'
         )
         employer = Employer.objects.create(
-            user=employer_user, company_name='KGU Tech', is_verified=True
+            user=self.employer_user, company_name='KGU Tech', is_verified=True
         )
         self.job = Job.objects.create(
             employer=employer,
@@ -212,32 +214,115 @@ class JobSlotsRemainingTests(TestCase):
             {'cv_type': 'online', 'cover_letter': 'Xin chào'},
         )
 
-    def test_remaining_slots_decrease_after_each_application(self):
-        self.assertEqual(self.job.get_slots_remaining(), 2)
-        self._apply(self.students[0][0])
-        self.assertEqual(Job.objects.get(pk=self.job.pk).get_slots_remaining(), 1)
-        self._apply(self.students[1][0])
-        self.assertEqual(Job.objects.get(pk=self.job.pk).get_slots_remaining(), 0)
+    def _set_status(self, student, status):
+        application = Application.objects.get(student=student, job=self.job)
+        self.client.force_login(self.employer_user)
+        return self.client.post(
+            reverse('update_application_status', args=[application.pk]),
+            {'status': status, 'note': ''},
+        )
 
-    def test_cannot_apply_when_full(self):
+    def _remaining(self):
+        return Job.objects.get(pk=self.job.pk).get_slots_remaining()
+
+    def test_applying_does_not_use_a_slot(self):
+        self.assertEqual(self._remaining(), 2)
         self._apply(self.students[0][0])
         self._apply(self.students[1][0])
+        self._apply(self.students[2][0])
+        self.assertEqual(Application.objects.filter(job=self.job).count(), 3)
+        self.assertEqual(self._remaining(), 2)
+
+    def test_slot_is_used_only_when_employer_accepts(self):
+        for user, _ in self.students[:2]:
+            self._apply(user)
+        self._set_status(self.students[0][1], 'reviewing')
+        self._set_status(self.students[0][1], 'interview')
+        self.assertEqual(self._remaining(), 2)
+        self._set_status(self.students[0][1], 'accepted')
+        self.assertEqual(self._remaining(), 1)
+        self._set_status(self.students[1][1], 'accepted')
+        self.assertEqual(self._remaining(), 0)
+
+    def test_slot_returns_when_accepted_application_is_changed(self):
+        self._apply(self.students[0][0])
+        self._set_status(self.students[0][1], 'accepted')
+        self.assertEqual(self._remaining(), 1)
+        self._set_status(self.students[0][1], 'rejected')
+        self.assertEqual(self._remaining(), 2)
+
+    def test_cannot_accept_more_than_slots(self):
+        for user, _ in self.students:
+            self._apply(user)
+        self._set_status(self.students[0][1], 'accepted')
+        self._set_status(self.students[1][1], 'accepted')
+        self._set_status(self.students[2][1], 'accepted')
+        third = Application.objects.get(student=self.students[2][1], job=self.job)
+        self.assertEqual(third.status, 'pending')
+        self.assertEqual(Application.objects.filter(job=self.job, status='accepted').count(), 2)
+
+    def test_editing_note_of_accepted_application_is_still_allowed_when_full(self):
+        self._apply(self.students[0][0])
+        self._apply(self.students[1][0])
+        self._set_status(self.students[0][1], 'accepted')
+        self._set_status(self.students[1][1], 'accepted')
+        application = Application.objects.get(student=self.students[0][1], job=self.job)
+        self.client.force_login(self.employer_user)
+        self.client.post(reverse('update_application_status', args=[application.pk]),
+                         {'status': 'accepted', 'note': 'Hẹn nhận việc thứ Hai'})
+        application.refresh_from_db()
+        self.assertEqual(application.status, 'accepted')
+        self.assertEqual(application.note, 'Hẹn nhận việc thứ Hai')
+
+    def test_cannot_apply_once_all_slots_are_accepted(self):
+        self._apply(self.students[0][0])
+        self._apply(self.students[1][0])
+        self._set_status(self.students[0][1], 'accepted')
+        self._set_status(self.students[1][1], 'accepted')
         response = self._apply(self.students[2][0])
         self.assertRedirects(response, reverse('job_detail', args=[self.job.pk]))
         self.assertEqual(Application.objects.filter(job=self.job).count(), 2)
 
-    def test_rejected_application_frees_a_slot(self):
+    def test_pages_show_remaining_and_full_state(self):
         self._apply(self.students[0][0])
-        self._apply(self.students[1][0])
-        Application.objects.filter(student=self.students[0][1]).update(status='rejected')
-        self.assertEqual(Job.objects.get(pk=self.job.pk).get_slots_remaining(), 1)
-
-    def test_detail_page_shows_remaining_and_full_state(self):
-        self._apply(self.students[0][0])
+        self._set_status(self.students[0][1], 'accepted')
         page = self.client.get(reverse('job_detail', args=[self.job.pk]))
         self.assertContains(page, 'Còn 1/2 vị trí')
         self._apply(self.students[1][0])
+        self._set_status(self.students[1][1], 'accepted')
         self.client.force_login(self.students[2][0])
         page = self.client.get(reverse('job_detail', args=[self.job.pk]))
-        self.assertContains(page, 'Đã đủ số lượng')
+        self.assertContains(page, 'Đã tuyển đủ')
         self.assertNotContains(page, reverse('apply_job', args=[self.job.pk]))
+        self.client.force_login(self.employer_user)
+        page = self.client.get(reverse('job_applications', args=[self.job.pk]))
+        self.assertContains(page, '2/2')
+
+
+class JobDetailRedesignTests(TestCase):
+    def setUp(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        employer_user = User.objects.create_user(email='hr@example.com', password='SecurePass938!', role='employer')
+        employer = Employer.objects.create(user=employer_user, company_name='Grab VN', is_verified=True)
+        self.job = Job.objects.create(
+            employer=employer, title='Android Developer', description='Phát triển ứng dụng.',
+            requirements='- Kinh nghiệm Android 2+ năm\n- Kotlin/Java\n\n• Real-time',
+            benefits='1. Lương 15-28M\n2. Relocation package',
+            location='Hà Nội', slots=3, status='active',
+            deadline=timezone.localdate() + timedelta(days=3),
+        )
+
+    def test_lists_and_deadline_helpers(self):
+        self.assertEqual(self.job.get_requirements_list(), ['Kinh nghiệm Android 2+ năm', 'Kotlin/Java', 'Real-time'])
+        self.assertEqual(self.job.get_benefits_list(), ['Lương 15-28M', 'Relocation package'])
+        self.assertEqual(self.job.get_deadline_days_left(), 3)
+        self.assertEqual(self.job.get_slots_remaining_percent(), 100)
+
+    def test_page_shows_highlights(self):
+        page = self.client.get(reverse('job_detail', args=[self.job.pk]))
+        self.assertContains(page, 'Mức lương')
+        self.assertContains(page, 'Còn 3/3 vị trí')
+        self.assertContains(page, 'Chỉ còn 3 ngày')
+        self.assertContains(page, 'Kinh nghiệm Android 2+ năm')
+        self.assertContains(page, 'Relocation package')

@@ -1,6 +1,8 @@
 """Đường dẫn điều hướng (breadcrumb) cho các trang: Trang chủ / Mục / Trang hiện tại."""
 from django.urls import reverse
 
+from accounts.models import User
+
 
 def _job_title(pk):
     from jobs.models import Job
@@ -24,7 +26,7 @@ def _build(request):
     # ---------- Khu vực admin ----------
     admin_pages = {
         'admin_users': 'Người dùng',
-        'admin_jobs': 'Duyệt tin tuyển dụng',
+        'admin_jobs': 'Tin tuyển dụng',
         'admin_students': 'Sinh viên',
         'admin_employers': 'Doanh nghiệp',
         'admin_statistics': 'Thống kê',
@@ -33,6 +35,12 @@ def _build(request):
         return [home, ('Trang quản trị', None)]
     if name in admin_pages:
         return [home, admin_root, (admin_pages[name], None)]
+    if name == 'admin_user_detail':
+        u = User.objects.filter(pk=kw.get('pk')).first()
+        return [home, admin_root, ('Người dùng', reverse('admin_users')),
+                (u.display_name if u else 'Chi tiết', None)]
+    if name == 'admin_job_detail':
+        return [home, admin_root, ('Tin tuyển dụng', reverse('admin_jobs')), (_job_title(kw['pk']), None)]
     if name == 'admin_student_detail':
         from accounts.models import Student
         s = Student.objects.filter(pk=kw.get('pk')).only('full_name').first()

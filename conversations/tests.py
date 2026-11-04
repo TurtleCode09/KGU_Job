@@ -24,7 +24,6 @@ class ConversationFlowTests(TestCase):
             email='employer@example.com',
             password='SecurePass938!',
             role='employer',
-            is_verified=True,
         )
         self.employer = Employer.objects.create(
             user=self.employer_user,
@@ -291,7 +290,6 @@ class ConversationEntryPointTests(TestCase):
             email='employer-entry@example.com',
             password='SecurePass938!',
             role='employer',
-            is_verified=True,
         )
         self.employer = Employer.objects.create(
             user=self.employer_user,

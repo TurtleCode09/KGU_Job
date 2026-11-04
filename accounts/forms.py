@@ -74,24 +74,6 @@ class RegisterForm(forms.ModelForm):
             'style': 'padding-left: 3rem;',
         })
     )
-    student_id = forms.CharField(
-        label='Mã sinh viên',
-        max_length=50,
-        required=False,
-        widget=forms.TextInput(attrs={
-            'placeholder': 'SVKGU20260001',
-            'class': INPUT_CLASS,
-        }),
-    )
-    major = forms.CharField(
-        label='Chuyên ngành',
-        max_length=200,
-        required=False,
-        widget=forms.TextInput(attrs={
-            'placeholder': 'Công nghệ thông tin',
-            'class': INPUT_CLASS,
-        }),
-    )
     company_name = forms.CharField(
         label='Tên doanh nghiệp',
         max_length=200,
@@ -146,6 +128,22 @@ class RegisterForm(forms.ModelForm):
                 'style': 'padding-left: 3rem;',
             }),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Giao diện đăng ký tự định kiểu bằng lớp rg-input; autocomplete đúng từng ô
+        # để trình duyệt không điền nhầm (ví dụ email vào ô khác).
+        autocomplete = {
+            'full_name': 'name', 'email': 'email', 'phone': 'tel',
+            'company_name': 'organization', 'industry': 'off', 'address': 'street-address',
+            'password1': 'new-password', 'password2': 'new-password',
+        }
+        for name, field in self.fields.items():
+            if name == 'role':
+                continue
+            field.widget.attrs.pop('style', None)
+            field.widget.attrs['class'] = 'rg-input'
+            field.widget.attrs['autocomplete'] = autocomplete.get(name, 'off')
 
     def clean(self):
         cleaned_data = super().clean()

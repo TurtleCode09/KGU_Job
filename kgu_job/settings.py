@@ -1,7 +1,13 @@
+import mimetypes
 from pathlib import Path
 import dj_database_url
 from decouple import config
 from django.core.exceptions import ImproperlyConfigured
+
+# Trên Windows, đôi khi registry khai báo .css là text/plain -> trình duyệt (nosniff)
+# từ chối áp dụng CSS. Khai báo lại đúng kiểu để file CSS/JS luôn được nhận.
+mimetypes.add_type('text/css', '.css', True)
+mimetypes.add_type('text/javascript', '.js', True)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 

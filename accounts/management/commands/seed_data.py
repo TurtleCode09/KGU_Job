@@ -15,7 +15,7 @@ class Command(BaseCommand):
 
         # Student
         if not User.objects.filter(email='student1@kgu.edu.vn').exists():
-            student_user = User.objects.create_user(email='student1@kgu.edu.vn', password='Student@123', role='student', is_verified=True)
+            student_user = User.objects.create_user(email='student1@kgu.edu.vn', password='Student@123', role='student')
             Student.objects.create(
                 user=student_user,
                 full_name='Nguyễn Văn An',
@@ -32,7 +32,7 @@ class Command(BaseCommand):
 
         # ========== CÔNG TY 1: FPT SOFTWARE ==========
         if not User.objects.filter(email='hr@fpt.com').exists():
-            emp_user = User.objects.create_user(email='hr@fpt.com', password='Employer@123', role='employer', is_verified=True)
+            emp_user = User.objects.create_user(email='hr@fpt.com', password='Employer@123', role='employer')
             employer = Employer.objects.create(
                 user=emp_user,
                 company_name='FPT Software',
@@ -54,7 +54,7 @@ class Command(BaseCommand):
 
         # ========== CÔNG TY 2: VIETTEL DIGITAL ==========
         if not User.objects.filter(email='recruitment@vietteldigital.vn').exists():
-            emp_user2 = User.objects.create_user(email='recruitment@vietteldigital.vn', password='Employer@123', role='employer', is_verified=True)
+            emp_user2 = User.objects.create_user(email='recruitment@vietteldigital.vn', password='Employer@123', role='employer')
             employer2 = Employer.objects.create(
                 user=emp_user2,
                 company_name='Viettel Digital Services',
@@ -75,7 +75,7 @@ class Command(BaseCommand):
 
         # ========== CÔNG TY 3: TECHCOMBANK ==========
         if not User.objects.filter(email='careers@techcombank.com.vn').exists():
-            emp_user3 = User.objects.create_user(email='careers@techcombank.com.vn', password='Employer@123', role='employer', is_verified=True)
+            emp_user3 = User.objects.create_user(email='careers@techcombank.com.vn', password='Employer@123', role='employer')
             employer3 = Employer.objects.create(
                 user=emp_user3,
                 company_name='Techcombank - Chi nhánh IT',
@@ -95,7 +95,7 @@ class Command(BaseCommand):
 
         # ========== CÔNG TY 4: CHOTOT ONLINE ==========
         if not User.objects.filter(email='jobs@chotot.com').exists():
-            emp_user4 = User.objects.create_user(email='jobs@chotot.com', password='Employer@123', role='employer', is_verified=True)
+            emp_user4 = User.objects.create_user(email='jobs@chotot.com', password='Employer@123', role='employer')
             employer4 = Employer.objects.create(
                 user=emp_user4,
                 company_name='Chotot.com - Marketplace Vietnam',
@@ -116,7 +116,7 @@ class Command(BaseCommand):
 
         # ========== CÔNG TY 5: SAPO - E-COMMERCE PLATFORM ==========
         if not User.objects.filter(email='hr@sapo.vn').exists():
-            emp_user5 = User.objects.create_user(email='hr@sapo.vn', password='Employer@123', role='employer', is_verified=True)
+            emp_user5 = User.objects.create_user(email='hr@sapo.vn', password='Employer@123', role='employer')
             employer5 = Employer.objects.create(
                 user=emp_user5,
                 company_name='SAPO - Platform SaaS',
@@ -136,7 +136,7 @@ class Command(BaseCommand):
 
         # ========== CÔNG TY 6: GRAB VIETNAM ==========
         if not User.objects.filter(email='careers@grab.com').exists():
-            emp_user6 = User.objects.create_user(email='careers@grab.com', password='Employer@123', role='employer', is_verified=True)
+            emp_user6 = User.objects.create_user(email='careers@grab.com', password='Employer@123', role='employer')
             employer6 = Employer.objects.create(
                 user=emp_user6,
                 company_name='Grab - Southeast Asia',

@@ -20,57 +20,9 @@ from .forms import (
     LoginForm, RegisterForm, StudentProfileForm, EmployerProfileForm,
     CVProfileForm, CVExperienceForm, CVEducationForm, CVCertificationForm,
 )
-from .models import User, Student, Employer, CVProfile, CVExperience, CVEducation, CVCertification, EmailOTP
+from .models import User, Student, Employer, CVProfile, CVExperience, CVEducation, CVCertification
 
 logger = logging.getLogger(__name__)
-
-
-def send_otp_email(email, code):
-    """Gửi mã xác nhận đăng nhập qua email"""
-    subject = f"[KGU Job Hub] Mã xác nhận đăng nhập của bạn: {code}"
-    plain_text = (
-        f"Xin chào,\n\n"
-        f"Mã xác nhận đăng nhập KGU Job Hub của bạn là: {code}\n"
-        f"Mã này có hiệu lực trong vòng 10 phút. Tuyệt đối không chia sẻ mã này cho người khác.\n\n"
-        f"Trân trọng,\n"
-        f"Cổng thông tin việc làm KGU Job Hub - Trường Đại học Kiên Giang\n"
-    )
-    html_message = f"""
-    <div style="font-family: Arial, sans-serif; max-width: 540px; margin: 0 auto; padding: 24px; border: 1px solid #e0d4f7; border-radius: 16px; background: #ffffff;">
-      <div style="text-align: center; margin-bottom: 24px;">
-        <div style="display: inline-block; width: 48px; height: 48px; background: #6d35d4; color: #ffffff; border-radius: 12px; font-size: 24px; font-weight: bold; line-height: 48px;">K</div>
-        <h2 style="color: #351a70; margin: 12px 0 4px; font-size: 22px;">KGU Job Hub</h2>
-        <p style="color: #7c6f96; font-size: 13px; margin: 0;">Cổng thông tin việc làm - Trường Đại học Kiên Giang</p>
-      </div>
-      <div style="background: #f7f4ff; border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 20px; border: 1px dashed #b99afa;">
-        <p style="color: #4b3869; font-size: 14px; margin: 0 0 10px; font-weight: 600;">Mã xác nhận đăng nhập của bạn là:</p>
-        <div style="font-size: 38px; font-weight: 800; letter-spacing: 8px; color: #6d35d4; font-family: monospace;">{code}</div>
-        <p style="color: #8f82a8; font-size: 12px; margin: 10px 0 0;">Mã có hiệu lực trong vòng 10 phút</p>
-      </div>
-      <p style="color: #554b65; font-size: 13px; line-height: 1.6; margin: 0 0 16px;">
-        Bạn chỉ cần nhập mã này tại trang đăng nhập KGU Job Hub để truy cập ngay vào hệ thống. Không cần mật khẩu hay đăng ký tài khoản trước.
-      </p>
-      <div style="border-top: 1px solid #ebe5f5; padding-top: 14px; color: #9c91b1; font-size: 12px; text-align: center;">
-        Nếu bạn không thực hiện yêu cầu này, vui lòng bỏ qua email.
-      </div>
-    </div>
-    """
-    try:
-        send_mail(
-            subject=subject,
-            message=plain_text,
-            from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'KGU Job Hub <noreply@kgu.edu.vn>'),
-            recipient_list=[email],
-            html_message=html_message,
-            fail_silently=False,
-        )
-        return True, "Email đã được gửi thành công"
-    except Exception as exc:
-        logger.warning("Không thể gửi email qua SMTP: %s", exc)
-        return False, str(exc)
-
-
-import ipaddress
 
 
 def get_client_ip(request):
@@ -177,8 +129,6 @@ def register_view(request):
                         user=user,
                         full_name=full_name,
                         phone=phone,
-                        student_id=form.cleaned_data.get('student_id', ''),
-                        major=form.cleaned_data.get('major', ''),
                     )
                 else:
                     Employer.objects.create(
@@ -220,7 +170,13 @@ def profile_view(request):
             form = StudentProfileForm(instance=profile)
         # Kiểm tra xem đã tạo CV trực tuyến chưa
         has_cv = CVProfile.objects.filter(student=profile).exists()
-        return render(request, 'accounts/student_profile.html', {'form': form, 'profile': profile, 'has_cv': has_cv})
+        for field in form.fields.values():
+            field.widget.attrs['class'] = 'sp-input'
+        completion, missing = profile.profile_completion(has_online_cv=has_cv)
+        return render(request, 'accounts/student_profile.html', {
+            'form': form, 'profile': profile, 'has_cv': has_cv,
+            'completion': completion, 'missing_fields': missing,
+        })
     
     elif user.role == 'employer':
         profile, _ = Employer.objects.get_or_create(user=user, defaults={'company_name': user.email.split('@')[0]})

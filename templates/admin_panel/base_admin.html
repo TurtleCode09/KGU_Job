@@ -50,12 +50,12 @@
       <span class="material-symbols-outlined text-xl {% if request.resolver_match.url_name != 'admin_dashboard' %}text-slate-500{% endif %}">dashboard</span>
       <span class="font-medium text-sm">Tổng quan</span>
     </a>
-    <a href="{% url 'admin_users' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'admin_users' %}active{% else %}text-slate-700{% endif %} flex items-center gap-3 px-4 py-3">
-      <span class="material-symbols-outlined text-xl {% if request.resolver_match.url_name != 'admin_users' %}text-slate-500{% endif %}">people</span>
+    <a href="{% url 'admin_users' %}" class="admin-nav-item {% if 'admin_user' in request.resolver_match.url_name %}active{% else %}text-slate-700{% endif %} flex items-center gap-3 px-4 py-3">
+      <span class="material-symbols-outlined text-xl {% if 'admin_user' not in request.resolver_match.url_name %}text-slate-500{% endif %}">people</span>
       <span class="font-medium text-sm">Quản lý người dùng</span>
     </a>
-    <a href="{% url 'admin_jobs' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'admin_jobs' %}active{% else %}text-slate-700{% endif %} flex items-center gap-3 px-4 py-3">
-      <span class="material-symbols-outlined text-xl {% if request.resolver_match.url_name != 'admin_jobs' %}text-slate-500{% endif %}">work</span>
+    <a href="{% url 'admin_jobs' %}" class="admin-nav-item {% if 'admin_job' in request.resolver_match.url_name %}active{% else %}text-slate-700{% endif %} flex items-center gap-3 px-4 py-3">
+      <span class="material-symbols-outlined text-xl {% if 'admin_job' not in request.resolver_match.url_name %}text-slate-500{% endif %}">work</span>
       <span class="font-medium text-sm">Quản lý tin tuyển</span>
     </a>
     <a href="{% url 'admin_students' %}" class="admin-nav-item {% if 'student' in request.resolver_match.url_name %}active{% else %}text-slate-700{% endif %} flex items-center gap-3 px-4 py-3">

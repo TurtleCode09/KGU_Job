@@ -39,13 +39,16 @@
     box-shadow: 0 28px 70px rgba(10,37,68,.17), inset 0 1px 0 rgba(255,255,255,.9);
     backdrop-filter: blur(18px);
   }
+  /* Thanh màu mép trên: phủ cả thẻ rồi cắt còn 5px đầu bằng mask => tự bo theo góc thẻ, không lòi ra ngoài */
   .home-hero-copy::before {
     content: "";
     position: absolute;
-    inset: 0 0 auto 0;
-    height: 5px;
-    background: linear-gradient(90deg, #15559a, #2372c8, #b9ddf7);
-    border-radius: 30px 30px 0 0;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #15559a 0%, #00a8b5 60%, #f37021 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 5px, transparent 5px);
+    mask-image: linear-gradient(to bottom, #000 0, #000 5px, transparent 5px);
+    pointer-events: none;
   }
   .home-hero-copy .hero-kicker {
     margin-bottom: 1.25rem !important;
@@ -914,7 +917,6 @@
       padding: 1.35rem;
       border-radius: 24px;
     }
-    .home-hero-copy::before { border-radius: 24px 24px 0 0; }
     .hero-visual-stage { min-height: 390px; }
     .home-hero .hero-main-card {
       width: min(100%, 440px);
@@ -1014,9 +1016,9 @@
           {{ total_jobs }}+ việc làm đang tuyển
         </div>
         <h1 class="hero-heading text-5xl lg:text-6xl font-extrabold leading-tight mb-6 animate-fade-up">
-          Tìm cơ hội<br/>
+          <span class="shimmer-text">Tìm cơ hội</span><br/>
           <span class="shimmer-text">sự nghiệp</span><br/>
-          tại KGU
+          <span class="shimmer-text">tại KGU</span>
         </h1>
         <p class="text-lg text-slate-600 mb-8 leading-relaxed animate-fade-up delay-200">
           Kết nối trực tiếp với các công ty hàng đầu. Khám phá hàng ngàn cơ hội thực tập, việc làm phù hợp với ngành học tại Đại học Kiên Giang.
@@ -1301,7 +1303,7 @@
         {% endif %}
         <span class="flex items-center gap-1">
           <span class="material-symbols-outlined text-sm text-purple-400">people</span>
-          {% if job.is_full %}<span class="text-red-600 font-semibold">Đã đủ</span>{% else %}<span class="font-semibold text-purple-700">Còn {{ job.get_slots_remaining }}/{{ job.slots }}</span>{% endif %}
+          {% if job.is_full %}<span class="text-red-600 font-semibold">Đã tuyển đủ</span>{% else %}<span class="font-semibold text-purple-700">Còn {{ job.get_slots_remaining }}/{{ job.slots }}</span>{% endif %}
         </span>
       </div>
 

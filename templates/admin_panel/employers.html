@@ -41,7 +41,7 @@
       </thead>
       <tbody>
         {% for e in employers %}
-        <tr class="border-b hover:bg-slate-50">
+        <tr class="border-b hover:bg-blue-50/50 cursor-pointer" data-href="{% url 'admin_employer_detail' e.pk %}">
           <td class="py-4 px-6">
             <div class="flex items-center gap-3">
               {% if e.logo %}
@@ -50,7 +50,7 @@
                 <div class="w-10 h-10 rounded bg-slate-200 flex items-center justify-center text-slate-500 font-bold border">{{ e.company_name|first|upper }}</div>
               {% endif %}
               <div>
-                <p class="font-semibold text-slate-900">{{ e.company_name }}</p>
+                <a href="{% url 'admin_employer_detail' e.pk %}" class="font-semibold text-slate-900 hover:text-blue-700 hover:underline block">{{ e.company_name }}</a>
                 <p class="text-xs text-slate-500">{{ e.user.email }}</p>
               </div>
             </div>
@@ -74,13 +74,14 @@
             <div class="flex items-center justify-end gap-2">
               <form method="post" action="{% url 'toggle_verify_employer' e.pk %}" class="inline-block">
                 {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}"/>
                 <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold
                   {% if e.is_verified %}bg-slate-100 text-slate-700 hover:bg-slate-200{% else %}bg-blue-600 text-white hover:bg-blue-700{% endif %} transition">
                   {% if e.is_verified %}Hủy xác minh{% else %}Xác minh{% endif %}
                 </button>
               </form>
-              <a href="{% url 'admin_employer_detail' e.pk %}" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition" title="Xem chi tiết">
-                <span class="material-symbols-outlined text-[18px]">visibility</span>
+              <a href="{% url 'admin_employer_detail' e.pk %}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm">visibility</span> Chi tiết
               </a>
             </div>
           </td>
@@ -91,5 +92,15 @@
       </tbody>
     </table>
   </div>
+  {% include 'admin_panel/_pagination.html' %}
 </div>
+
+<script>
+  document.querySelectorAll('tr[data-href]').forEach(function (row) {
+    row.addEventListener('click', function (event) {
+      if (event.target.closest('a, button, form, input')) { return; }
+      window.location.href = row.dataset.href;
+    });
+  });
+</script>
 {% endblock %}

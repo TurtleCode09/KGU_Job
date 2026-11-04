@@ -20,6 +20,7 @@ class Conversation(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        db_table = 'chat_conversations'
         ordering = ['-updated_at']
         constraints = [
             models.UniqueConstraint(
@@ -51,6 +52,7 @@ class DirectMessage(models.Model):
     read_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
+        db_table = 'chat_messages'
         ordering = ['created_at']
         indexes = [
             models.Index(

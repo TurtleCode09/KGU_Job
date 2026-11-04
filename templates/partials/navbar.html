@@ -4,6 +4,7 @@
    HEADER v2 — màu lấy từ logo KGU: xanh navy #15559a, xanh ngọc #00a8b5,
    cam #f37021. Logo to hơn, chuyên mục dạng viên thuốc, nút hành động cam.
    ===================================================================== */
+.kh, .kh *, .kh *::before, .kh *::after { box-sizing: border-box; }
 .kh {
   position: relative;
   z-index: 40;
@@ -20,13 +21,17 @@
   background: linear-gradient(90deg, #15559a 0%, #15559a 38%, #00a8b5 68%, #f37021 100%);
 }
 .kh-bar {
-  max-width: 1440px;
+  width: 100%;
+  max-width: 1760px;
   margin: 0 auto;
   min-height: 6rem;
   padding: 0.9rem 1.5rem 0.7rem;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1.25rem;
+  column-gap: 1.25rem;
+  container-type: inline-size;
+  container-name: khbar;
 }
 
 /* --- Thương hiệu --- */
@@ -65,9 +70,16 @@
 .kh-nav {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.25rem;
-  margin-left: auto;
+  min-width: 0;
+  /* cuộn ngang khi quá chật; đệm trên/dưới để bóng nút "đang chọn" không bị cắt */
+  overflow-x: auto;
+  padding: 0.8rem 0.4rem;
+  margin: -0.8rem 0;
+  scrollbar-width: none;
 }
+.kh-nav::-webkit-scrollbar { display: none; }
 .kh-link {
   position: relative;
   display: inline-flex;
@@ -145,18 +157,33 @@
   box-shadow: 0 0 0 2px #fff, 0 0 0 4px #00a8b5;
 }
 .kh-avatar img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
-.kh-user-name { display: none; max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.85rem; font-weight: 700; color: #0a2544; }
+.kh-user-name { display: none; max-width: 9.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.85rem; font-weight: 700; color: #0a2544; }
 .kh-chevron { color: #5b7494; font-size: 1.25rem; }
 
-/* --- Màn hình vừa: bớt chữ cho khỏi chật --- */
-@media (min-width: 1280px) { .kh-user-name { display: inline; } }
-@media (max-width: 1279px) { .kh-title-main { font-size: 0.85rem; } .kh-title-accent { font-size: 1.05rem; } }
+/* --- Hiện tên tài khoản khi thanh header đủ rộng (đo theo chiều rộng thật của thanh) --- */
+@container khbar (min-width: 1620px) { .kh-user-name { display: inline; } }
 
-/* --- Màn hình nhỏ: chuyên mục tụt xuống hàng riêng, vuốt ngang được --- */
+/* --- Vừa (dưới 1500px): thu gọn để mọi thứ nằm gọn một hàng --- */
+@media (max-width: 1499px) {
+  .kh-bar { column-gap: 0.9rem; padding-left: 1.1rem; padding-right: 1.1rem; }
+  .kh-logo { height: 3.75rem; }
+  .kh-title { padding-left: 0.75rem; }
+  .kh-title-main { font-size: 0.82rem; }
+  .kh-title-accent { font-size: 1.05rem; }
+  .kh-school { font-size: 0.64rem; }
+  .kh-link { padding: 0.6rem 0.8rem; font-size: 0.88rem; gap: 0.4rem; }
+  .kh-link .material-symbols-outlined { font-size: 1.2rem; }
+  .kh-cta { padding: 0.65rem 1rem; font-size: 0.88rem; }
+  .kh-user { padding-right: 0.55rem; }
+}
+
+/* --- Hẹp (dưới 1400px): chuyên mục tụt xuống hàng riêng, vuốt ngang được --- */
+@media (max-width: 1399px) {
+  .kh-bar { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.4rem; padding: 0.8rem 1rem 0.6rem; min-height: 0; }
+  .kh-actions { grid-column: 2; grid-row: 1; }
+  .kh-nav { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; padding-top: 0.3rem; padding-bottom: 0.5rem; margin: 0; }
+}
 @media (max-width: 1023px) {
-  .kh-bar { flex-wrap: wrap; gap: 0.75rem 1rem; padding: 0.8rem 1rem 0.6rem; min-height: 0; }
-  .kh-actions { margin-left: auto; }
-  .kh-nav { order: 3; width: 100%; margin-left: 0; overflow-x: auto; padding-bottom: 0.25rem; scrollbar-width: thin; }
   .kh-logo { height: 3.5rem; }
   .kh-school { display: none; }
 }
@@ -240,11 +267,11 @@
 
         <!-- Tài khoản -->
         <div class="kh-account group">
-          <button type="button" class="kh-user" aria-haspopup="true">
+          <button type="button" class="kh-user" aria-haspopup="true" title="{{ user.display_name }}">
             <span class="kh-avatar">
               {% if user.role == 'employer' and user.employer_profile.logo %}<img src="{{ user.employer_profile.logo.url }}" alt=""/>{% elif user.role == 'student' and user.student_profile.avatar %}<img src="{{ user.student_profile.avatar.url }}" alt=""/>{% else %}{{ user.email|first|upper }}{% endif %}
             </span>
-            <span class="kh-user-name">{{ user.email|truncatechars:20 }}</span>
+            <span class="kh-user-name">{{ user.display_name }}</span>
             <span class="material-symbols-outlined kh-chevron">expand_more</span>
           </button>
 
@@ -252,7 +279,8 @@
             <div class="bg-white rounded-2xl shadow-2xl border border-blue-100 p-2">
               <div class="px-3 py-2 mb-1">
                 <p class="text-[11px] text-slate-400 font-medium">Tài khoản</p>
-                <p class="text-sm font-bold text-slate-800 truncate">{{ user.email }}</p>
+                <p class="text-sm font-bold text-slate-800 truncate">{{ user.display_name }}</p>
+                <p class="text-xs text-slate-500 truncate">{{ user.email }}</p>
                 <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold {% if user.role == 'admin' %}bg-blue-100 text-blue-800{% elif user.role == 'employer' %}bg-orange-100 text-orange-800{% else %}bg-cyan-100 text-cyan-800{% endif %}">{{ user.get_role_display }}</span>
               </div>
               <hr class="my-1 border-slate-100"/>

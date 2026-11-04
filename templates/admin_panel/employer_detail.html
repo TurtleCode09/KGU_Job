@@ -96,7 +96,7 @@
             {% for job in jobs %}
             <tr class="border-b hover:bg-slate-50">
               <td class="py-3 px-6 font-medium text-blue-700 hover:underline">
-                <a href="{% url 'job_detail' job.pk %}" target="_blank">{{ job.title }}</a>
+                <a href="{% url 'admin_job_detail' job.pk %}">{{ job.title }}</a>
               </td>
               <td class="py-3 px-6">
                 <span class="px-2 py-0.5 rounded-full text-xs font-semibold

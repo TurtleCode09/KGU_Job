@@ -104,7 +104,6 @@ def start_with_student_view(request, student_pk):
         Student.objects.select_related('user'),
         pk=student_pk,
         user__is_active=True,
-        user__is_banned=False,
     )
     conversation, _ = Conversation.objects.get_or_create(
         student=student,
@@ -125,7 +124,6 @@ def start_with_employer_view(request, employer_pk):
         pk=employer_pk,
         is_verified=True,
         user__is_active=True,
-        user__is_banned=False,
     )
     conversation, _ = Conversation.objects.get_or_create(
         student=student,

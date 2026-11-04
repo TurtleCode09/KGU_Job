@@ -36,7 +36,7 @@ def apply_job_view(request, job_pk):
         return redirect('job_detail', pk=job_pk)
 
     if job.is_full():
-        messages.error(request, 'Vị trí này đã đủ số lượng ứng tuyển.')
+        messages.error(request, 'Vị trí này đã tuyển đủ số lượng.')
         return redirect('job_detail', pk=job_pk)
     
     has_online_cv = CVProfile.objects.filter(student=student).exists()
@@ -100,7 +100,7 @@ def apply_job_view(request, job_pk):
             # Khóa dòng job để 2 người không cùng chiếm vị trí cuối cùng
             locked_job = Job.objects.select_for_update().get(pk=job.pk)
             if locked_job.is_full():
-                messages.error(request, 'Rất tiếc, vị trí này vừa đủ số lượng ứng tuyển.')
+                messages.error(request, 'Rất tiếc, vị trí này vừa tuyển đủ số lượng.')
                 return redirect('job_detail', pk=job_pk)
             Application.objects.create(
                 student=student,
@@ -192,21 +192,39 @@ def update_application_status_view(request, pk):
 
     new_status = request.POST.get('status')
     if new_status in dict(Application.STATUS_CHOICES):
-        old_status = application.status
-        old_note = application.note
-        note = request.POST.get('note', '').strip()[:2000]
-        application.status = new_status
-        application.note = note
-        application.save(update_fields=['status', 'note', 'updated_at'])
-        if old_status != new_status or old_note != note:
-            ApplicationStatusHistory.objects.create(
-                application=application,
-                from_status=old_status,
-                to_status=new_status,
-                note=note,
-                changed_by=request.user,
+        with transaction.atomic():
+            # Khóa dòng tin tuyển dụng để 2 lần bấm "Chấp nhận" cùng lúc không vượt số lượng
+            job = Job.objects.select_for_update().get(pk=application.job_id)
+            application = Application.objects.get(pk=application.pk)
+            old_status = application.status
+            old_note = application.note
+            note = request.POST.get('note', '').strip()[:2000]
+
+            if new_status == 'accepted' and old_status != 'accepted' and job.is_full():
+                messages.error(
+                    request,
+                    f'Vị trí này đã tuyển đủ {job.slots}/{job.slots} người, không thể chấp nhận thêm.',
+                )
+                return redirect('job_applications', job_pk=job.pk)
+
+            application.status = new_status
+            application.note = note
+            application.save(update_fields=['status', 'note', 'updated_at'])
+            if old_status != new_status or old_note != note:
+                ApplicationStatusHistory.objects.create(
+                    application=application,
+                    from_status=old_status,
+                    to_status=new_status,
+                    note=note,
+                    changed_by=request.user,
+                )
+        if new_status == 'accepted' and old_status != 'accepted':
+            messages.success(
+                request,
+                f'Đã chấp nhận ứng viên. Còn {Job.objects.get(pk=job.pk).get_slots_remaining()}/{job.slots} vị trí.',
             )
-        messages.success(request, 'Cập nhật trạng thái ứng tuyển thành công!')
+        else:
+            messages.success(request, 'Cập nhật trạng thái ứng tuyển thành công!')
     else:
         messages.error(request, 'Trạng thái ứng tuyển không hợp lệ.')
     return redirect('job_applications', job_pk=application.job.pk)

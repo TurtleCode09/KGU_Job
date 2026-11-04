@@ -28,6 +28,7 @@ class Application(models.Model):
     note = models.TextField(blank=True)
 
     class Meta:
+        db_table = 'applications'
         unique_together = ('student', 'job')
         ordering = ['-applied_at']
 
@@ -50,6 +51,7 @@ class ApplicationStatusHistory(models.Model):
     changed_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        db_table = 'application_status_history'
         ordering = ['-changed_at']
         indexes = [
             models.Index(
@@ -68,4 +70,5 @@ class SavedJob(models.Model):
     saved_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        db_table = 'saved_jobs'
         unique_together = ('student', 'job')

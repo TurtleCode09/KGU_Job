@@ -13,9 +13,12 @@ urlpatterns = [
     # Admin panel
     path('admin-panel/', admin_views.dashboard_view, name='admin_dashboard'),
     path('admin-panel/users/', admin_views.manage_users_view, name='admin_users'),
+    path('admin-panel/users/<int:pk>/', admin_views.user_detail_view, name='admin_user_detail'),
     path('admin-panel/users/<int:pk>/ban/', admin_views.toggle_ban_user_view, name='toggle_ban_user'),
     path('admin-panel/jobs/', admin_views.manage_jobs_admin_view, name='admin_jobs'),
+    path('admin-panel/jobs/<int:pk>/', admin_views.job_detail_admin_view, name='admin_job_detail'),
     path('admin-panel/jobs/<int:pk>/approve/', admin_views.approve_job_view, name='approve_job'),
+    path('admin-panel/jobs/<int:pk>/status/', admin_views.change_job_status_view, name='admin_change_job_status'),
     path('admin-panel/students/', admin_views.manage_students_view, name='admin_students'),
     path('admin-panel/students/<int:pk>/', admin_views.student_detail_view, name='admin_student_detail'),
     path('admin-panel/employers/', admin_views.manage_employers_view, name='admin_employers'),
