@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from django.utils import timezone
+
 from django.http import Http404
 from django.db import transaction
 from django.shortcuts import render, redirect, get_object_or_404
@@ -33,6 +35,10 @@ def apply_job_view(request, job_pk):
     
     if Application.objects.filter(student=student, job=job).exists():
         messages.warning(request, 'Bạn đã ứng tuyển vị trí này rồi!')
+        return redirect('job_detail', pk=job_pk)
+
+    if job.deadline and job.deadline < timezone.localdate():
+        messages.error(request, 'Tin tuyển dụng này đã hết hạn nộp hồ sơ.')
         return redirect('job_detail', pk=job_pk)
 
     if job.is_full():
@@ -118,13 +124,64 @@ def apply_job_view(request, job_pk):
 
 
 
+APPLICATION_STAGES = [
+    ('pending', 'Đã nộp'),
+    ('reviewing', 'Đang xem xét'),
+    ('interview', 'Phỏng vấn'),
+    ('result', 'Kết quả'),
+]
+STATUS_STAGE = {'pending': 0, 'reviewing': 1, 'interview': 2, 'accepted': 3, 'rejected': 3}
+
+
+def build_application_steps(application):
+    """Tiến trình 4 bước của một đơn: bước đã qua, bước hiện tại, bước chưa tới; kèm ngày đổi trạng thái nếu có."""
+    stage = STATUS_STAGE.get(application.status, 0)
+    dates = {0: application.applied_at}
+    for item in sorted(application.status_history.all(), key=lambda h: h.changed_at):
+        index = STATUS_STAGE.get(item.to_status)
+        if index is not None and index not in dates:
+            dates[index] = item.changed_at
+    steps = []
+    for index, (_, label) in enumerate(APPLICATION_STAGES):
+        if index == 3 and application.status in ('accepted', 'rejected'):
+            label = 'Chấp nhận' if application.status == 'accepted' else 'Từ chối'
+        if index < stage:
+            state = 'done'
+        elif index == stage:
+            state = application.status if index == 3 else 'current'
+        else:
+            state = 'todo'
+        steps.append({'label': label, 'date': dates.get(index) if index <= stage else None, 'state': state})
+    return steps
+
+
 @login_required
 def my_applications_view(request):
     if request.user.role != 'student':
         return redirect('home')
     student = get_object_or_404(Student, user=request.user)
-    applications = student.applications.select_related('job', 'job__employer').all()
-    return render(request, 'applications/my_applications.html', {'applications': applications})
+    all_applications = list(
+        student.applications.select_related('job', 'job__employer').prefetch_related('status_history')
+    )
+    counts = {'all': len(all_applications), 'pending': 0, 'reviewing': 0, 'interview': 0, 'accepted': 0, 'rejected': 0}
+    for application in all_applications:
+        counts[application.status] = counts.get(application.status, 0) + 1
+    # Tab "Chờ xem xét" gom cả đơn đang được xem xét để các tab cộng lại đúng tổng số đơn.
+    counts['pending'] += counts['reviewing']
+    current = request.GET.get('status', '')
+    if current in ('pending', 'interview', 'accepted', 'rejected'):
+        wanted = ('pending', 'reviewing') if current == 'pending' else (current,)
+        applications = [a for a in all_applications if a.status in wanted]
+    else:
+        current = ''
+        applications = all_applications
+    for application in applications:
+        application.steps = build_application_steps(application)
+    return render(request, 'applications/my_applications.html', {
+        'applications': applications,
+        'counts': counts,
+        'current_status': current,
+    })
 
 
 @login_required
@@ -132,8 +189,27 @@ def saved_jobs_view(request):
     if request.user.role != 'student':
         return redirect('home')
     student = get_object_or_404(Student, user=request.user)
-    saved_jobs = student.saved_jobs.select_related('job', 'job__employer').filter(job__status='active')
-    return render(request, 'applications/saved_jobs.html', {'saved_jobs': saved_jobs})
+    saved_jobs = list(student.saved_jobs.select_related('job', 'job__employer').filter(job__status='active'))
+    applied_ids = set(student.applications.values_list('job_id', flat=True))
+    today = timezone.localdate()
+    for saved in saved_jobs:
+        deadline = saved.job.deadline
+        saved.days_left = (deadline - today).days if deadline else None
+        saved.expired = bool(deadline and deadline < today)
+        saved.applied = saved.job_id in applied_ids
+    # còn hạn: hạn gần nhất lên trước; tin không giới hạn hạn nộp ở giữa; tin đã hết hạn xuống cuối
+    saved_jobs.sort(key=lambda s: (s.expired, s.job.deadline is None, s.job.deadline or today))
+    suggested = []
+    if not saved_jobs:
+        saved_ids = set(student.saved_jobs.values_list('job_id', flat=True))
+        suggested = list(
+            Job.objects.filter(status='active').exclude(pk__in=saved_ids).exclude(pk__in=applied_ids)
+            .select_related('employer').order_by('-created_at')[:3]
+        )
+    return render(request, 'applications/saved_jobs.html', {
+        'saved_jobs': saved_jobs,
+        'suggested_jobs': suggested,
+    })
 
 
 @login_required

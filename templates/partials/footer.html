@@ -1,0 +1,37 @@
+{% load static %}
+<footer class="site-footer">
+  <div class="site-wrap">
+    <div class="site-footer-grid">
+      <div>
+        <div class="brand"><img src="{% static 'images/logo.jpg' %}" alt="Logo Trường Đại học Kiên Giang"/><span>Sinh viên KGU</span></div>
+        <p style="margin:0">Website tìm kiếm việc làm dành cho sinh viên Trường Đại học Kiên Giang.</p>
+      </div>
+      <div>
+        <h4>Dành cho sinh viên</h4>
+        <ul>
+          <li><a href="{% url 'home' %}">Tìm việc làm</a></li>
+          {% if user.is_authenticated and user.role == 'student' %}<li><a href="{% url 'profile' %}">Hồ sơ của tôi</a></li>
+          <li><a href="{% url 'my_applications' %}">Đơn ứng tuyển</a></li>{% else %}<li><a href="{% url 'login' %}">Đăng nhập</a></li>
+          <li><a href="{% url 'register' %}">Đăng ký</a></li>{% endif %}
+        </ul>
+      </div>
+      <div>
+        <h4>Dành cho doanh nghiệp</h4>
+        <ul>
+          {% if user.is_authenticated and user.role == 'employer' %}<li><a href="{% url 'post_job' %}">Đăng tin tuyển dụng</a></li>
+          <li><a href="{% url 'search_candidates' %}">Tìm ứng viên</a></li>
+          <li><a href="{% url 'manage_jobs' %}">Quản lý tin đăng</a></li>{% else %}<li><a href="{% url 'register' %}">Đăng ký tài khoản doanh nghiệp</a></li>{% endif %}
+        </ul>
+      </div>
+      <div>
+        <h4>Liên hệ</h4>
+        <ul>
+          <li><a href="mailto:support@kgujobhub.edu.vn">support@kgujobhub.edu.vn</a></li>
+          <li><a href="tel:+842923845123">(0292) 3 845 123</a></li>
+          <li>Kiên Giang</li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal"><span>© 2026 Sinh viên KGU</span><span>Trường Đại học Kiên Giang</span></div>
+  </div>
+</footer>

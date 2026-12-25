@@ -7,8 +7,13 @@
 .section-header { display: flex; align-items: center; gap: 0.875rem; padding: 1.125rem 1.5rem; border-bottom: 1px solid #cfe0f0; background: linear-gradient(to right, #e5d9ff, #f5f1ff); }
 .section-icon { width: 2.25rem; height: 2.25rem; border-radius: 0.625rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .section-body { padding: 1.5rem; }
-.entry-card { background: #f0f7fd; border: 1px solid #b9ddf7; border-radius: 0.75rem; padding: 1rem 1.25rem; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; transition: border-color 0.2s; }
+.entry-card { flex-wrap: wrap; background: #f0f7fd; border: 1px solid #b9ddf7; border-radius: 0.75rem; padding: 1rem 1.25rem; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; transition: border-color 0.2s; }
 .entry-card:hover { border-color: #15559a; }
+.entry-edit { flex-basis: 100%; display: none; margin-top: 0.25rem; padding-top: 1rem; border-top: 1px dashed #b9ddf7; }
+.entry-edit.open { display: block; }
+.entry-btn { color: #94a3b8; padding: 0.25rem; transition: color 0.2s; background: none; border: 0; cursor: pointer; line-height: 1; }
+.entry-btn.edit:hover { color: #15559a; }
+.entry-btn.del:hover { color: #ef4444; }
 .tab-btn { padding: 0.625rem 1.25rem; border-radius: 0.75rem; font-weight: 600; font-size: 0.875rem; cursor: pointer; transition: all 0.2s; border: 2px solid transparent; }
 .tab-btn.active { background: linear-gradient(135deg, #15559a, #00a8b5); color: white; box-shadow: 0 6px 16px rgba(21,85,154,0.25); }
 .tab-btn:not(.active) { background: white; color: #64748b; border-color: #e2e8f0; }
@@ -164,13 +169,32 @@
               <p class="text-sm text-slate-500 mt-1 line-clamp-2">{{ exp.description }}</p>
               {% endif %}
             </div>
-            <form method="post" class="flex-shrink-0">
-              {% csrf_token %}
-              <input type="hidden" name="action" value="delete_exp_{{ exp.pk }}">
-              <button type="submit" class="text-slate-400 hover:text-red-500 transition-colors p-1" onclick="return confirm('Xóa kinh nghiệm này?')">
-                <span class="material-symbols-outlined text-lg">delete</span>
+            <div class="flex-shrink-0 flex items-center gap-1">
+              <button type="button" class="entry-btn edit" title="Sửa" onclick="toggleEdit('edit-exp-{{ exp.pk }}')">
+                <span class="material-symbols-outlined text-lg">edit</span>
               </button>
-            </form>
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_exp_{{ exp.pk }}">
+                <button type="submit" class="entry-btn del" title="Xóa" onclick="return confirm('Xóa kinh nghiệm này?')">
+                  <span class="material-symbols-outlined text-lg">delete</span>
+                </button>
+              </form>
+            </div>
+            <div class="entry-edit{% if exp.edit_open %} open{% endif %}" id="edit-exp-{{ exp.pk }}">
+              <form method="post" class="no-icon">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="edit_exp_{{ exp.pk }}">
+                {% for e in exp.edit_form.non_field_errors %}<p class="text-sm text-red-600 mb-2">{{ e }}</p>{% endfor %}
+                <div class="form-grid-2 mb-3"><div><label class="label-std">{{ exp.edit_form.position.label }}</label>{{ exp.edit_form.position }}{% for e in exp.edit_form.position.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}</div><div><label class="label-std">{{ exp.edit_form.company.label }}</label>{{ exp.edit_form.company }}{% for e in exp.edit_form.company.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}</div><div><label class="label-std">{{ exp.edit_form.start_date.label }}</label>{{ exp.edit_form.start_date }}{% for e in exp.edit_form.start_date.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}</div><div><label class="label-std">{{ exp.edit_form.end_date.label }}</label>{{ exp.edit_form.end_date }}{% for e in exp.edit_form.end_date.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}</div></div>
+                <div class="flex items-center gap-2 mb-3">{{ exp.edit_form.is_current }} <label class="label-std !mb-0">{{ exp.edit_form.is_current.label }}</label></div>
+                <div class="mb-4"><label class="label-std">{{ exp.edit_form.description.label }}</label>{{ exp.edit_form.description }}{% for e in exp.edit_form.description.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}</div>
+                <div class="flex gap-2">
+                  <button type="submit" class="flex items-center gap-2 px-5 py-2.5 bg-blue-900 text-white rounded-xl font-semibold hover:bg-blue-800 transition-all"><span class="material-symbols-outlined text-base">check</span> Lưu thay đổi</button>
+                  <button type="button" onclick="toggleEdit('edit-exp-{{ exp.pk }}')" class="px-5 py-2.5 rounded-xl font-semibold text-slate-600 bg-white border border-slate-200 hover:border-slate-400 transition-all">Hủy</button>
+                </div>
+              </form>
+            </div>
           </div>
           {% empty %}
           <div class="text-center py-8 text-slate-400">
@@ -241,13 +265,32 @@
                 {{ edu.start_year }} — {% if edu.is_current %}Hiện tại{% else %}{{ edu.end_year|default:"?" }}{% endif %}
               </p>
             </div>
-            <form method="post" class="flex-shrink-0">
-              {% csrf_token %}
-              <input type="hidden" name="action" value="delete_edu_{{ edu.pk }}">
-              <button type="submit" class="text-slate-400 hover:text-red-500 transition-colors p-1" onclick="return confirm('Xóa học vấn này?')">
-                <span class="material-symbols-outlined text-lg">delete</span>
+            <div class="flex-shrink-0 flex items-center gap-1">
+              <button type="button" class="entry-btn edit" title="Sửa" onclick="toggleEdit('edit-edu-{{ edu.pk }}')">
+                <span class="material-symbols-outlined text-lg">edit</span>
               </button>
-            </form>
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_edu_{{ edu.pk }}">
+                <button type="submit" class="entry-btn del" title="Xóa" onclick="return confirm('Xóa học vấn này?')">
+                  <span class="material-symbols-outlined text-lg">delete</span>
+                </button>
+              </form>
+            </div>
+            <div class="entry-edit{% if edu.edit_open %} open{% endif %}" id="edit-edu-{{ edu.pk }}">
+              <form method="post" class="no-icon">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="edit_edu_{{ edu.pk }}">
+                {% for e in edu.edit_form.non_field_errors %}<p class="text-sm text-red-600 mb-2">{{ e }}</p>{% endfor %}
+                <div class="form-grid-2 mb-3"><div class="md:col-span-2"><label class="label-std">{{ edu.edit_form.school.label }}</label>{{ edu.edit_form.school }}{% for e in edu.edit_form.school.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}</div><div><label class="label-std">{{ edu.edit_form.degree.label }}</label>{{ edu.edit_form.degree }}{% for e in edu.edit_form.degree.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}</div><div><label class="label-std">{{ edu.edit_form.field.label }}</label>{{ edu.edit_form.field }}{% for e in edu.edit_form.field.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}</div><div><label class="label-std">{{ edu.edit_form.start_year.label }}</label>{{ edu.edit_form.start_year }}{% for e in edu.edit_form.start_year.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}</div><div><label class="label-std">{{ edu.edit_form.end_year.label }}</label>{{ edu.edit_form.end_year }}{% for e in edu.edit_form.end_year.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}</div></div>
+                <div class="flex items-center gap-2 mb-3">{{ edu.edit_form.is_current }} <label class="label-std !mb-0">{{ edu.edit_form.is_current.label }}</label></div>
+                <div class="mb-4"><label class="label-std">{{ edu.edit_form.description.label }}</label>{{ edu.edit_form.description }}{% for e in edu.edit_form.description.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}</div>
+                <div class="flex gap-2">
+                  <button type="submit" class="flex items-center gap-2 px-5 py-2.5 bg-blue-900 text-white rounded-xl font-semibold hover:bg-blue-800 transition-all"><span class="material-symbols-outlined text-base">check</span> Lưu thay đổi</button>
+                  <button type="button" onclick="toggleEdit('edit-edu-{{ edu.pk }}')" class="px-5 py-2.5 rounded-xl font-semibold text-slate-600 bg-white border border-slate-200 hover:border-slate-400 transition-all">Hủy</button>
+                </div>
+              </form>
+            </div>
           </div>
           {% empty %}
           <div class="text-center py-8 text-slate-400">
@@ -341,13 +384,32 @@
               {% if cert.issuer %}<p class="text-sm text-slate-500">{{ cert.issuer }}</p>{% endif %}
               {% if cert.issue_date %}<p class="text-xs text-slate-400">{{ cert.issue_date|date:"d/m/Y" }}</p>{% endif %}
             </div>
-            <form method="post" class="flex-shrink-0">
-              {% csrf_token %}
-              <input type="hidden" name="action" value="delete_cert_{{ cert.pk }}">
-              <button type="submit" class="text-slate-400 hover:text-red-500 transition-colors p-1" onclick="return confirm('Xóa chứng chỉ này?')">
-                <span class="material-symbols-outlined text-lg">delete</span>
+            <div class="flex-shrink-0 flex items-center gap-1">
+              <button type="button" class="entry-btn edit" title="Sửa" onclick="toggleEdit('edit-cert-{{ cert.pk }}')">
+                <span class="material-symbols-outlined text-lg">edit</span>
               </button>
-            </form>
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_cert_{{ cert.pk }}">
+                <button type="submit" class="entry-btn del" title="Xóa" onclick="return confirm('Xóa chứng chỉ này?')">
+                  <span class="material-symbols-outlined text-lg">delete</span>
+                </button>
+              </form>
+            </div>
+            <div class="entry-edit{% if cert.edit_open %} open{% endif %}" id="edit-cert-{{ cert.pk }}">
+              <form method="post" class="no-icon">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="edit_cert_{{ cert.pk }}">
+                {% for e in cert.edit_form.non_field_errors %}<p class="text-sm text-red-600 mb-2">{{ e }}</p>{% endfor %}
+                <div class="form-grid-2 mb-3"><div class="md:col-span-2"><label class="label-std">{{ cert.edit_form.name.label }}</label>{{ cert.edit_form.name }}{% for e in cert.edit_form.name.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}</div><div><label class="label-std">{{ cert.edit_form.issuer.label }}</label>{{ cert.edit_form.issuer }}{% for e in cert.edit_form.issuer.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}</div><div><label class="label-std">{{ cert.edit_form.issue_date.label }}</label>{{ cert.edit_form.issue_date }}{% for e in cert.edit_form.issue_date.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}</div><div><label class="label-std">{{ cert.edit_form.expiry_date.label }}</label>{{ cert.edit_form.expiry_date }}{% for e in cert.edit_form.expiry_date.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}</div></div>
+                
+                <div class="mb-4"><label class="label-std">{{ cert.edit_form.description.label }}</label>{{ cert.edit_form.description }}{% for e in cert.edit_form.description.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}</div>
+                <div class="flex gap-2">
+                  <button type="submit" class="flex items-center gap-2 px-5 py-2.5 bg-blue-900 text-white rounded-xl font-semibold hover:bg-blue-800 transition-all"><span class="material-symbols-outlined text-base">check</span> Lưu thay đổi</button>
+                  <button type="button" onclick="toggleEdit('edit-cert-{{ cert.pk }}')" class="px-5 py-2.5 rounded-xl font-semibold text-slate-600 bg-white border border-slate-200 hover:border-slate-400 transition-all">Hủy</button>
+                </div>
+              </form>
+            </div>
           </div>
           {% empty %}
           <div class="text-center py-6 text-slate-400">
@@ -398,6 +460,21 @@
 
 {% block extra_script %}
 <script>
+function toggleEdit(id) {
+  var el = document.getElementById(id);
+  if (el) el.classList.toggle('open');
+}
+function openTabById(id) {
+  var btn = document.querySelector('.tab-btn[onclick*="\'' + id + '\'"]');
+  if (btn && document.getElementById(id)) showTab(id, btn);
+}
+document.addEventListener('DOMContentLoaded', function () {
+  var id = (location.hash || '').replace('#', '') || '{{ active_tab }}';
+  if (id) openTabById(id);
+  document.querySelectorAll('.entry-edit.open').forEach(function (el) {
+    el.scrollIntoView({block: 'center'});
+  });
+});
 function showTab(tabId, btn) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));

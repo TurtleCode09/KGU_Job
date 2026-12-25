@@ -1,0 +1,137 @@
+/* =========================================================================
+   KGU Job Hub – lớp giao diện chung
+   Nguyên tắc: một họ chữ (Be Vietnam Pro), một màu chính (xanh của logo),
+   nền xám nhạt + khối trắng viền mảnh, bo góc nhỏ, không gradient, gần như không đổ bóng,
+   không hiệu ứng trang trí. Màu đỏ/xanh lá/vàng chỉ dùng cho trạng thái.
+   Tệp này nạp sau main.css và các <style> của từng trang để ghi đè phần trang trí cũ.
+   ========================================================================= */
+
+:root {
+  --ink: #0a2544;
+  --muted: #4a6382;
+  --faint: #6b82a0;
+  --secondary: #f37021;
+  --accent: #00a8b5;
+  --paper: #f4f8fc;
+  --surface: #ffffff;
+  --line: #cfe0f0;
+  --line-strong: #b5cde4;
+  --primary: #15559a;
+  --primary-dark: #0d3d70;
+  --primary-tint: #e0effb;
+  --ok: #1b7a46;
+  --warn: #9a6700;
+  --bad: #b42318;
+  --radius: 6px;
+}
+
+html { scroll-behavior: auto; }
+body, .site-shell { background: var(--paper) !important; color: var(--ink); font-size: 15px; line-height: 1.6; }
+h1, h2, h3, h4 { letter-spacing: 0; font-family: 'Manrope', 'Inter', sans-serif; }
+
+/* Tắt hiệu ứng trang trí: chuyển động chỉ giữ lại ở phản hồi thao tác (hover, focus). */
+.animate-fade-up, .animate-fade-down, .animate-fade-left, .animate-fade-right,
+.animate-scale-in, .animate-float, .animate-bounce-in { animation: none !important; }
+.reveal, .home-motion-item { opacity: 1 !important; transform: none !important; }
+.hero-watermark-logo, .particle, .wave-divider, .hero-bg::before, .hero-bg::after { display: none !important; }
+.shimmer-text, .gradient-text { background: none !important; -webkit-text-fill-color: currentColor !important; color: inherit !important; animation: none !important; }
+
+/* Nút */
+.btn-primary {
+  background: var(--primary) !important; color: #fff !important; border: 1px solid var(--primary);
+  border-radius: var(--radius) !important; font-weight: 600 !important; box-shadow: none !important;
+  transform: none !important; transition: background-color .15s ease;
+}
+.btn-primary::before { display: none !important; }
+.btn-primary:hover { background: var(--primary-dark) !important; transform: none !important; box-shadow: none !important; }
+.btn-outline {
+  background: #fff !important; color: var(--primary) !important; border: 1px solid var(--line-strong) !important;
+  border-radius: var(--radius) !important; font-weight: 600 !important; box-shadow: none !important; transform: none !important;
+}
+.btn-outline:hover { background: var(--primary-tint) !important; border-color: var(--primary) !important; transform: none !important; }
+
+/* Khối nội dung */
+.card, .job-card, .stat-card, .section-card, .entry-card, .kgu-form-section,
+.profile-identity-card, .profile-contact-card, .application-card, .apply-panel, .related-jobs-panel {
+  background: var(--surface) !important; border: 1px solid var(--line) !important;
+  border-radius: var(--radius) !important; box-shadow: none !important; transform: none !important;
+}
+.card:hover, .job-card:hover, .stat-card:hover, .kgu-form-section:hover { box-shadow: none !important; transform: none !important; }
+.job-card::before, .stat-card::after, .card-gradient-border::before { display: none !important; }
+.site-shell .shadow-sm, .site-shell .shadow-md { box-shadow: none !important; }
+.site-shell .bg-white.rounded-lg, .site-shell .bg-white.rounded-md { border-color: var(--line); }
+.site-shell .space-y-4 > .bg-white.rounded-md:nth-child(n),
+.site-shell .space-y-6 > .bg-white.rounded-md.detail-description,
+.site-shell .space-y-6 > .bg-white.rounded-md.detail-requirements,
+.site-shell .space-y-6 > .bg-white.rounded-md.detail-benefits { border-left-color: var(--line) !important; background: #fff !important; }
+.job-detail-hero { background: #fff !important; color: var(--ink) !important; border-bottom: 1px solid var(--line); }
+
+/* Nhãn: trung tính, không viền màu. */
+.badge {
+  display: inline-flex; align-items: center; padding: 0.1rem 0.5rem; border-radius: 4px;
+  font-size: 0.75rem; font-weight: 500; background: var(--primary-tint); color: var(--primary-dark);
+  border: 0; transform: none !important;
+}
+.badge:hover { transform: none !important; }
+.badge-blue, .badge-cyan, .badge-orange { background: var(--primary-tint); color: var(--primary-dark); }
+.badge-green { background: #e6f3ec; color: var(--ok); }
+.badge-red { background: #fbeae8; color: var(--bad); }
+
+/* Biểu mẫu */
+input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"],
+input[type="url"], input[type="tel"], input[type="search"], select, textarea, .form-input {
+  border: 1px solid var(--line-strong); border-radius: var(--radius); background: #fff; color: var(--ink);
+  font-size: 0.95rem;
+}
+input:focus, select:focus, textarea:focus, .form-input:focus, .input-modern:focus {
+  border-color: var(--primary) !important; box-shadow: 0 0 0 3px rgba(21, 85, 154, 0.15) !important; outline: none;
+}
+.kgu-form-section-icon { background: var(--primary-tint) !important; color: var(--primary) !important; border-radius: var(--radius) !important; box-shadow: none !important; }
+.kgu-form-section-title { font-weight: 600; }
+
+/* Bảng */
+.site-shell thead.bg-slate-50, .site-shell thead { background: #ebf3fa !important; }
+.site-shell table tbody tr:hover { background: #f6faff !important; }
+
+/* Màu Tailwind còn sót: gom về bảng màu chung. */
+.text-green-600, .text-green-700, .text-green-500 { color: var(--ok) !important; }
+.bg-green-100 { background: #e6f3ec !important; }
+.text-red-600, .text-red-700, .text-red-500 { color: var(--bad) !important; }
+.bg-red-100, .bg-red-50 { background: #fbeae8 !important; }
+.bg-purple-100 { background: var(--primary-tint) !important; }
+.text-purple-700, .text-purple-400 { color: var(--primary-dark) !important; }
+.text-yellow-700, .text-amber-700 { color: var(--warn) !important; }
+.bg-yellow-100 { background: #fbf1d9 !important; }
+
+/* Tiêu đề trang */
+.site-shell h1.text-4xl, .site-shell h1.text-3xl { font-size: 1.75rem; line-height: 1.3; font-weight: 700; }
+.site-shell h3.text-xl { font-weight: 600; }
+
+/* Thông báo (toast) */
+#messages-container > div { border-radius: var(--radius); box-shadow: 0 2px 8px rgba(27, 39, 51, 0.18) !important; font-weight: 500; }
+
+/* Vòng focus bàn phím luôn nhìn thấy */
+a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Bỏ chữ in hoa và giãn chữ ở nhãn: đọc tiếng Việt dễ hơn và bớt "khuôn mẫu". */
+.site-shell *, .site-shell *::before, .site-shell *::after { text-transform: none !important; }
+.site-shell [class*="tracking-"], .site-shell [class*="letter-spacing"] { letter-spacing: 0 !important; }
+.site-shell .rounded-full[class*="px-"] { border-radius: 4px !important; }
+
+/* Chân trang dùng chung: nền xanh xám nhạt cùng tông với phần mở đầu, nằm sát đáy trang. */
+.site-shell { display: flex; flex-direction: column; min-height: 100vh; }
+.site-footer { margin-top: auto; background: #e0effb; color: #2c4668; padding: 2.5rem 0 1.25rem; font-size: .9rem; border-top: 3px solid #15559a; }
+.site-wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+.site-footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 2rem; }
+.site-footer h4 { margin: 0 0 .6rem; font-size: .9rem; font-weight: 600; color: #0a2544; }
+.site-footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; }
+.site-footer a { color: #2c4668; text-decoration: none; }
+.site-footer a:hover { color: #15559a; text-decoration: underline; }
+.site-footer p { margin: 0; line-height: 1.6; }
+.site-footer .brand { display: flex; align-items: center; gap: .65rem; margin-bottom: .75rem; color: #0a2544; font-weight: 700; font-size: 1rem; }
+.site-footer .brand img { height: 2.25rem; width: auto; padding: 3px 6px; background: #fff; border: 1px solid #b5cde4; border-radius: 6px; }
+.site-footer .legal { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #b5cde4; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: .8rem; color: #4a6382; }
+@media (max-width: 860px) { .site-footer-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .site-footer-grid { grid-template-columns: 1fr; } }

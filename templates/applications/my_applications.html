@@ -1,96 +1,168 @@
 {% extends 'base.html' %}
 {% block title %}Đơn ứng tuyển của tôi - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
 
+{% block extra_style %}
+/* Bảng màu và kiểu chữ của site (Inter + Manrope, xanh KGU, cam nhấn). */
+:root {
+  --ink: #0a2544; --muted: #4a6382; --faint: #6b82a0; --paper: #f4f8fc; --surface: #ffffff;
+  --line: #cfe0f0; --line-strong: #b5cde4; --primary: #15559a; --primary-dark: #0d3d70; --primary-light: #2372c8;
+  --primary-tint: #e0effb; --secondary: #f37021; --secondary-dark: #d95a10; --accent: #00a8b5;
+  --ok: #1b7a46; --warn: #9a6700; --bad: #b42318; --radius: 12px;
+}
+/* Đơn ứng tuyển: tóm tắt theo trạng thái, mỗi đơn có thanh tiến trình 4 bước. */
+.pg { width: 100%; max-width: 1120px; margin: 0 auto; padding: 1.75rem 1.25rem 3rem; }
+.pg-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.pg-head h1 { margin: 0; font-size: 1.6rem; font-weight: 700; color: var(--ink); }
+.pg-head p { margin: .2rem 0 0; color: var(--muted); font-size: .92rem; }
+.pg-btn { display: inline-flex; align-items: center; gap: .4rem; padding: .55rem 1rem; border-radius: var(--radius); font-size: .9rem; font-weight: 600; text-decoration: none; border: 1px solid var(--primary); background: var(--primary); color: #fff; cursor: pointer; }
+.pg-btn:hover { background: var(--primary-dark); }
+.pg-btn--ghost { background: #fff; color: var(--primary); border-color: var(--line-strong); }
+.pg-btn--ghost:hover { background: var(--primary-tint); border-color: var(--primary); }
+.pg-btn--sm { padding: .35rem .7rem; font-size: .83rem; }
+.pg-btn .material-symbols-outlined { font-size: 1.1rem; }
+
+.ap-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-bottom: 1.25rem; }
+.ap-tab { display: block; padding: .8rem 1rem; text-decoration: none; border-right: 1px solid var(--line); border-bottom: 3px solid transparent; color: var(--muted); }
+.ap-tab:last-child { border-right: 0; }
+.ap-tab:hover { background: #f6faff; }
+.ap-tab b { display: block; font-size: 1.4rem; line-height: 1.2; color: var(--ink); font-weight: 700; }
+.ap-tab span { font-size: .85rem; }
+.ap-tab.is-active { border-bottom-color: var(--primary); background: var(--primary-tint); }
+.ap-tab.is-active span { color: var(--primary-dark); font-weight: 600; }
+
+.ap-list { display: grid; gap: .9rem; }
+.ap-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+.ap-main { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; gap: 1rem; align-items: start; padding: 1.1rem 1.25rem; }
+.ap-logo { width: 3rem; height: 3rem; border: 1px solid var(--line); border-radius: var(--radius); display: grid; place-items: center; overflow: hidden; background: #fff; color: var(--faint); }
+.ap-logo img { width: 100%; height: 100%; object-fit: contain; }
+.ap-title { margin: 0; font-size: 1.05rem; font-weight: 600; line-height: 1.35; }
+.ap-title a { color: var(--ink); text-decoration: none; }
+.ap-title a:hover { color: var(--primary); }
+.ap-company { margin: .1rem 0 0; color: var(--muted); font-size: .9rem; }
+.ap-meta { margin-top: .45rem; display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .83rem; color: var(--muted); }
+.ap-meta span { display: inline-flex; align-items: center; gap: .25rem; }
+.ap-meta .material-symbols-outlined { font-size: 1rem; color: var(--faint); }
+.ap-actions { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
+.ap-actions form { margin: 0; }
+
+.ap-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: .9rem 1.25rem 1rem; border-top: 1px solid var(--line); background: #fafbfb; border-radius: 0 0 6px 6px; }
+.ap-step { position: relative; padding-top: 1.35rem; font-size: .83rem; color: var(--faint); }
+.ap-step::before { content: ''; position: absolute; left: 0; right: 0; top: .35rem; height: 2px; background: var(--line-strong); }
+.ap-step::after { content: ''; position: absolute; left: 0; top: 0; width: .75rem; height: .75rem; border-radius: 50%; background: #fff; border: 2px solid var(--line-strong); }
+.ap-step b { display: block; font-weight: 600; }
+.ap-step small { display: block; font-size: .78rem; }
+.ap-step.done, .ap-step.current { color: var(--ink); }
+.ap-step.done::before { background: var(--primary); }
+.ap-step.done::after { background: var(--primary); border-color: var(--primary); }
+.ap-step.current::after { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(21, 85, 154, .18); }
+.ap-step.current b { color: var(--primary-dark); }
+.ap-step.accepted b { color: var(--ok); }
+.ap-step.accepted::after { background: var(--ok); border-color: var(--ok); }
+.ap-step.rejected b { color: var(--bad); }
+.ap-step.rejected::after { background: var(--bad); border-color: var(--bad); }
+.ap-step:last-child::before { right: 100%; }
+.ap-note { padding: .7rem 1.25rem; border-top: 1px solid var(--line); font-size: .88rem; color: #1f3a5c; }
+.ap-note b { font-weight: 600; }
+
+.ap-empty { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 2.5rem 1.5rem; }
+.ap-empty h3 { margin: 0 0 .3rem; font-size: 1.1rem; font-weight: 600; }
+.ap-empty p { margin: 0 0 1rem; color: var(--muted); }
+.ap-empty .acts { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+@media (max-width: 760px) {
+  .ap-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ap-tab { border-bottom: 1px solid var(--line); }
+  .ap-main { grid-template-columns: 3rem minmax(0, 1fr); }
+  .ap-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .ap-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: .6rem; }
+}
+
+/* Hòa với giao diện chung: bố cục cùng bề rộng với thanh đường dẫn, tiêu đề Manrope, nút chuyển màu xanh, thẻ bo tròn. */
+.pg { min-height: 100vh; max-width: 80rem !important; padding: 2.25rem 1rem 4rem !important; }
+@media (min-width: 1024px) { .pg { padding-left: 2.5rem !important; padding-right: 2.5rem !important; } }
+.pg h1, .pg h2, .pg h3 { font-family: 'Manrope', 'Inter', sans-serif; }
+.pg-head h1 { font-weight: 800; color: var(--primary-dark); letter-spacing: -.01em; }
+.pg-btn { border-radius: 10px; font-weight: 700; }
+.pg-btn:not(.pg-btn--ghost):not(.pg-btn--off) { background: linear-gradient(135deg, #0d3d70, #008e9b); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(13,61,112,.2); }
+.pg-btn:not(.pg-btn--ghost):not(.pg-btn--off):hover { background: linear-gradient(135deg, #0d3d70, #008e9b); filter: brightness(1.08); }
+.pg-btn--ghost { border-color: var(--line-strong); }
+.pg input[type=search], .pg input[type=text], .pg select { border: 1px solid var(--line-strong); border-radius: 10px; background: #fff; color: var(--ink); font-size: .9rem; }
+.pg input:focus, .pg select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(21,85,154,.18); }
+{% endblock %}
+
 {% block body %}
 {% include 'partials/navbar.html' %}
 
-<div class="page-canvas pt-20 pb-16 px-6 lg:px-12 max-w-5xl mx-auto min-h-screen">
-  <div class="mb-8 pt-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+<main class="pg">
+  <div class="pg-head">
     <div>
-      <h1 class="text-3xl font-bold text-blue-900">Đơn ứng tuyển của tôi</h1>
-      <p class="text-slate-500 mt-1 text-sm">Theo dõi trạng thái các đơn ứng tuyển của bạn</p>
+      <h1>Đơn ứng tuyển của tôi</h1>
+      <p>Theo dõi từng đơn đã nộp và phản hồi từ nhà tuyển dụng.</p>
     </div>
-    <a href="{% url 'cv_builder' %}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-900 to-cyan-700 text-white rounded-xl font-semibold shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all text-sm">
-      <span class="material-symbols-outlined text-base">description</span>
-      CV trực tuyến của tôi
-    </a>
+    <a href="{% url 'cv_builder' %}" class="pg-btn pg-btn--ghost"><span class="material-symbols-outlined">description</span>CV trực tuyến của tôi</a>
   </div>
 
+  {% if counts.all %}
+  <nav class="ap-tabs" aria-label="Lọc theo trạng thái">
+    <a class="ap-tab{% if not current_status %} is-active{% endif %}" href="{% url 'my_applications' %}"><b>{{ counts.all }}</b><span>Tất cả</span></a>
+    <a class="ap-tab{% if current_status == 'pending' %} is-active{% endif %}" href="?status=pending"><b>{{ counts.pending }}</b><span>Chờ xem xét</span></a>
+    <a class="ap-tab{% if current_status == 'interview' %} is-active{% endif %}" href="?status=interview"><b>{{ counts.interview }}</b><span>Mời phỏng vấn</span></a>
+    <a class="ap-tab{% if current_status == 'accepted' %} is-active{% endif %}" href="?status=accepted"><b>{{ counts.accepted }}</b><span>Đã chấp nhận</span></a>
+    <a class="ap-tab{% if current_status == 'rejected' %} is-active{% endif %}" href="?status=rejected"><b>{{ counts.rejected }}</b><span>Từ chối</span></a>
+  </nav>
+  {% endif %}
+
   {% if applications %}
-  <div class="space-y-4">
+  <div class="ap-list">
     {% for app in applications %}
-    <div class="application-card bg-white rounded-xl p-5 shadow-sm border border-slate-100 hover:border-blue-200 hover:shadow-md transition-all">
-      <div class="flex items-start justify-between gap-4 flex-wrap">
-        <div class="flex items-start gap-4 flex-1 min-w-0">
-          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-50 to-cyan-50 border border-blue-100 flex items-center justify-center flex-shrink-0 overflow-hidden">
-            {% if app.job.employer.logo %}<img src="{{ app.job.employer.logo.url }}" alt="" class="w-full h-full object-contain bg-white"/>{% else %}<span class="material-symbols-outlined text-blue-600">business</span>{% endif %}
-          </div>
-          <div class="min-w-0">
-            <h3 class="text-lg font-bold text-blue-900 truncate">{{ app.job.title }}</h3>
-            <p class="text-slate-600 text-sm">{{ app.job.employer.company_name }}</p>
-            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-1.5">
-              <span class="flex items-center gap-1">
-                <span class="material-symbols-outlined text-sm">location_on</span>{{ app.job.location }}
-              </span>
-              <span class="flex items-center gap-1">
-                <span class="material-symbols-outlined text-sm">calendar_today</span>{{ app.applied_at|date:"d/m/Y" }}
-              </span>
-              {% if app.cv_source == 'online' %}
-              <span class="flex items-center gap-1 text-blue-600">
-                <span class="material-symbols-outlined text-sm">verified</span>CV trực tuyến
-              </span>
-              {% elif app.cv_file %}
-              <span class="flex items-center gap-1 text-green-600">
-                <span class="material-symbols-outlined text-sm">attach_file</span>File CV
-              </span>
-              {% endif %}
-            </div>
+    <article class="ap-card">
+      <div class="ap-main">
+        <div class="ap-logo">{% if app.job.employer.logo %}<img src="{{ app.job.employer.logo.url }}" alt=""/>{% else %}<span class="material-symbols-outlined">business</span>{% endif %}</div>
+        <div style="min-width:0">
+          <h3 class="ap-title"><a href="{% url 'job_detail' app.job.pk %}">{{ app.job.title }}</a></h3>
+          <p class="ap-company">{{ app.job.employer.company_name }}</p>
+          <div class="ap-meta">
+            <span><span class="material-symbols-outlined">location_on</span>{{ app.job.location }}</span>
+            <span><span class="material-symbols-outlined">calendar_today</span>Nộp ngày {{ app.applied_at|date:"d/m/Y" }}</span>
+            {% if app.cv_source == 'online' %}<span><span class="material-symbols-outlined">description</span>CV trực tuyến</span>
+            {% elif app.cv_file %}<span><span class="material-symbols-outlined">attach_file</span>CV dạng tệp</span>{% endif %}
           </div>
         </div>
-        <div class="text-right flex-shrink-0 flex flex-col items-end gap-2">
-          <span class="inline-block px-3 py-1.5 rounded-full text-sm font-semibold
-            {% if app.status == 'accepted' %}bg-green-100 text-green-700
-            {% elif app.status == 'rejected' %}bg-red-100 text-red-700
-            {% elif app.status == 'interview' %}bg-blue-100 text-blue-700
-            {% elif app.status == 'reviewing' %}bg-yellow-100 text-yellow-700
-            {% else %}bg-slate-100 text-slate-700{% endif %}">
-            {% if app.status == 'accepted' %}✓ {% elif app.status == 'interview' %}📅 {% elif app.status == 'rejected' %}✗ {% endif %}{{ app.get_status_display }}
-          </span>
-          <a href="{% url 'job_detail' app.job.pk %}" class="text-sm text-blue-600 hover:underline flex items-center gap-1">
-            <span class="material-symbols-outlined text-sm">open_in_new</span> Xem tin
-          </a>
+        <div class="ap-actions">
+          <a href="{% url 'job_detail' app.job.pk %}" class="pg-btn pg-btn--ghost pg-btn--sm">Xem tin</a>
           <form method="post" action="{% url 'start_conversation_employer' app.job.employer.pk %}">
             {% csrf_token %}
-            <button type="submit" class="text-sm text-primary hover:underline flex items-center gap-1">
-              <span class="material-symbols-outlined text-sm">forum</span> Nhắn tin
-            </button>
+            <button type="submit" class="pg-btn pg-btn--ghost pg-btn--sm"><span class="material-symbols-outlined">forum</span>Nhắn tin</button>
           </form>
         </div>
       </div>
-      {% if app.note %}
-      <div class="mt-3 pt-3 border-t border-slate-100">
-        <p class="text-xs text-slate-500 italic">Ghi chú: {{ app.note }}</p>
+      <div class="ap-steps" aria-label="Tiến trình đơn ứng tuyển">
+        {% for step in app.steps %}
+        <div class="ap-step {{ step.state }}"{% if step.state == 'current' %} aria-current="step"{% endif %}>
+          <b>{{ step.label }}</b>
+          {% if step.date %}<small>{{ step.date|date:"d/m/Y" }}</small>{% endif %}
+        </div>
+        {% endfor %}
       </div>
-      {% endif %}
-    </div>
+      {% if app.note %}<div class="ap-note"><b>Phản hồi từ nhà tuyển dụng:</b> {{ app.note }}</div>{% endif %}
+    </article>
     {% endfor %}
   </div>
+  {% elif counts.all %}
+  <div class="ap-empty">
+    <h3>Không có đơn nào ở trạng thái này</h3>
+    <p>Chọn "Tất cả" để xem toàn bộ đơn đã nộp.</p>
+    <div class="acts"><a href="{% url 'my_applications' %}" class="pg-btn">Xem tất cả đơn</a></div>
+  </div>
   {% else %}
-  <div class="text-center py-24 bg-white rounded-2xl shadow-sm border border-slate-100">
-    <div class="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-5">
-      <span class="material-symbols-outlined text-4xl text-slate-300">assignment</span>
-    </div>
-    <h3 class="text-xl font-bold text-slate-700 mb-2">Chưa có đơn ứng tuyển</h3>
-    <p class="text-slate-500 mb-6">Bạn chưa ứng tuyển vào vị trí nào. Hãy tìm kiếm và ứng tuyển ngay!</p>
-    <div class="flex flex-wrap gap-3 justify-center">
-      <a href="{% url 'home' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-900 to-cyan-700 text-white rounded-xl font-semibold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all">
-        <span class="material-symbols-outlined text-base">search</span> Tìm việc làm ngay
-      </a>
-      <a href="{% url 'cv_builder' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-white border-2 border-blue-200 text-blue-700 rounded-xl font-semibold hover:border-blue-400 hover:bg-blue-50 transition-all">
-        <span class="material-symbols-outlined text-base">description</span> Tạo CV trực tuyến
-      </a>
+  <div class="ap-empty">
+    <h3>Bạn chưa nộp đơn nào</h3>
+    <p>Tìm một vị trí phù hợp và ứng tuyển. Trạng thái đơn sẽ được cập nhật tại đây khi nhà tuyển dụng xử lý.</p>
+    <div class="acts">
+      <a href="{% url 'home' %}" class="pg-btn"><span class="material-symbols-outlined">search</span>Tìm việc làm</a>
+      <a href="{% url 'cv_builder' %}" class="pg-btn pg-btn--ghost">Hoàn thiện CV trực tuyến</a>
     </div>
   </div>
   {% endif %}
-</div>
+</main>
 {% endblock %}

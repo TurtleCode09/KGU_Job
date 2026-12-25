@@ -339,9 +339,34 @@ class ConversationEntryPointTests(TestCase):
         self.assertContains(search_response, expected_url)
         self.assertContains(applications_response, expected_url)
 
-    def test_homepage_renders_repositioned_notes_and_chat_context(self):
+    def test_homepage_renders_search_and_chat_context(self):
         response = self.client.get(reverse('home'))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'hero-note-row')
+        self.assertContains(response, 'id="search-form"')
         self.assertContains(response, 'career-chat-context')
+
+
+class InboxPageTests(TestCase):
+    def setUp(self):
+        self.student_user = User.objects.create_user(email='s@example.com', password='SecurePass938!', role='student')
+        self.student = Student.objects.create(user=self.student_user, full_name='Nguyễn Văn An', major='CNTT')
+        self.employer_user = User.objects.create_user(email='e@example.com', password='SecurePass938!', role='employer')
+        self.employer = Employer.objects.create(user=self.employer_user, company_name='KGU Tech', industry='Công nghệ', is_verified=True)
+        self.conversation = Conversation.objects.create(student=self.student, employer=self.employer)
+        DirectMessage.objects.create(conversation=self.conversation, sender=self.employer_user, body='Mời bạn phỏng vấn')
+
+    def test_unread_filter_and_counts(self):
+        self.client.force_login(self.student_user)
+        response = self.client.get(reverse('inbox'))
+        self.assertEqual(response.context['total_count'], 1)
+        self.assertEqual(response.context['unread_count'], 1)
+        self.assertContains(response, 'Mời bạn phỏng vấn')
+        response = self.client.get(reverse('inbox'), {'filter': 'unread'})
+        self.assertEqual(len(response.context['conversations']), 1)
+
+    def test_empty_inbox_for_employer_shows_candidate_link(self):
+        Conversation.objects.all().delete()
+        self.client.force_login(self.employer_user)
+        response = self.client.get(reverse('inbox'))
+        self.assertContains(response, 'Tìm ứng viên')

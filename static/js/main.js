@@ -1,4 +1,4 @@
-// ===== KGU JOB HUB - MAIN JS =====
+// ===== KGU JOB - MAIN JS =====
 
 // Navbar scroll effect — nền đậm hơn khi cuộn để che nội dung phía dưới
 const navbar = document.querySelector('.navbar-glass');

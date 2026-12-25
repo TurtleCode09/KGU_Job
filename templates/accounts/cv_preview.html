@@ -8,102 +8,71 @@
 {% if not is_pdf %}
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 {% endif %}
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; background: #eee8fb; color: #2d2141; }
+  @page { size: A4; margin: 0; }
+  body { margin: 0; padding: 0; font-family: 'Inter', Arial, sans-serif; background: #e4eef8; color: #1f3350; font-size: 9.5pt; line-height: 1.5; }
 
-  /* ===== CV WRAPPER ===== */
-  .cv-page {
-    max-width: 800px;
-    margin: 0 auto;
-    background: white;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-    min-height: 100vh;
-  }
+  /* Khung CV: bảng 2 cột để cùng hiển thị đúng trên web và trong PDF. */
+  .cv-scroll { overflow-x: auto; }
+  .cv-page { width: 210mm; margin: 0 auto; background: #fff; box-shadow: 0 10px 40px rgba(10,37,68,.18); }
+  table.cv { width: 100%; border-collapse: collapse; table-layout: fixed; height: 296mm; }
+  td.side { width: 68mm; background-color: #1a5fe8; color: #ffffff; vertical-align: top; padding: 26pt 16pt 20pt 18pt; }
+  td.main { vertical-align: top; padding: 0; background-color: #ffffff; }
+  .main-inner { padding: 30pt 28pt 20pt 26pt; }
 
-  /* ===== HEADER ===== */
-  .cv-header {
-    background: linear-gradient(135deg, #4b209d 0%, #7135cf 100%);
-    color: white;
-    padding: 2.5rem 2.5rem 2rem;
-    position: relative;
-    overflow: hidden;
-  }
-  .cv-header::before {
-    content: '';
-    position: absolute;
-    top: -40%; right: -10%;
-    width: 300px; height: 300px;
-    background: radial-gradient(circle, rgba(183,154,248,0.30) 0%, transparent 70%);
-  }
-  .cv-name { font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 0.25rem; }
-  .cv-title { font-size: 1.05rem; color: #ddd0ff; font-weight: 500; margin-bottom: 1.25rem; }
-  .cv-contacts { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; font-size: 0.8125rem; }
-  .cv-contact-item { display: flex; align-items: center; gap: 0.4rem; opacity: 0.9; }
+  /* Cột trái */
+  .photo-wrap { text-align: center; margin-bottom: 16pt; }
+  .photo { width: 100pt; height: 100pt; border: 3pt solid #f37021; border-radius: 50%; object-fit: cover; background: #e0effb; }
+  .photo-init { width: 100pt; height: 100pt; background-color: #f37021; color: #ffffff; font-size: 38pt; font-weight: bold; text-align: center; line-height: 100pt; border-radius: 50%; margin: 0 auto; }
+  .s-title { font-size: 9pt; font-weight: bold; color: #ffffff; letter-spacing: 1.2pt; margin: 16pt 0 6pt 0; padding-bottom: 4pt; border-bottom: 1.5pt solid #f37021; }
+  .s-label { font-size: 7pt; color: #9fc3ea; margin: 7pt 0 0 0; letter-spacing: .6pt; }
+  .s-value { font-size: 8.5pt; color: #ffffff; margin: 0; word-wrap: break-word; }
+  .gpa-box { margin-top: 14pt; padding: 8pt 10pt; background-color: #15559a; border-left: 3pt solid #f37021; }
+  .gpa-num { font-size: 20pt; font-weight: bold; color: #ffffff; margin: 0; }
+  .gpa-cap { font-size: 7.5pt; color: #cfe4f8; margin: 0; }
+  .skill { font-size: 8.5pt; color: #ffffff; padding: 3.5pt 0 3.5pt 10pt; border-bottom: .5pt solid #2d639f; margin: 0; }
+  .side-text { font-size: 8.5pt; color: #e0effb; line-height: 1.55; margin: 0 0 6pt 0; }
+  .side-strong { font-size: 8.5pt; color: #ffffff; font-weight: bold; margin: 0; }
+  .side-sub { font-size: 7.5pt; color: #9fc3ea; margin: 0 0 7pt 0; }
 
-  /* ===== BODY ===== */
-  .cv-body { display: grid; grid-template-columns: 1fr 2fr; min-height: calc(100vh - 180px); }
+  /* Cột phải */
+  .cv-name { font-family: 'Manrope', 'Inter', Arial, sans-serif; font-size: 27pt; line-height: 1.15; font-weight: bold; color: #0d3d70; margin: 0; }
+  .cv-role { font-size: 11pt; font-weight: bold; color: #f37021; margin: 4pt 0 0 0; }
+  .cv-rule { height: 0; border-top: 2.5pt solid #15559a; width: 44pt; margin: 12pt 0 4pt 0; }
+  .objective { margin: 10pt 0 2pt 0; padding: 9pt 12pt; background-color: #eaf3fc; border-left: 3pt solid #15559a; color: #1f3350; font-size: 9.5pt; line-height: 1.6; }
+  .m-title { font-size: 10.5pt; font-weight: bold; color: #0d3d70; letter-spacing: 1.2pt; margin: 20pt 0 8pt 0; padding-left: 8pt; border-left: 4pt solid #f37021; }
+  .entry { margin: 0 0 11pt 0; padding-left: 10pt; border-left: 1.5pt solid #cfe0f0; }
+  .e-title { font-size: 10pt; font-weight: bold; color: #0a2544; margin: 0; }
+  .e-sub { font-size: 9pt; font-weight: bold; color: #15559a; margin: 0; }
+  .e-date { font-size: 8pt; color: #6b82a0; margin: 1pt 0 3pt 0; }
+  .e-desc { font-size: 9pt; color: #33507a; margin: 0; line-height: 1.55; }
+  .bio { font-size: 9.5pt; color: #33507a; line-height: 1.65; margin: 0; }
 
-  /* ===== SIDEBAR ===== */
-  .cv-sidebar { background: #f8fafc; border-right: 1px solid #e2e8f0; padding: 1.75rem 1.5rem; }
-  .cv-section { margin-bottom: 1.75rem; }
-  .cv-section-title {
-    font-size: 0.6875rem;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: #15559a;
-    padding-bottom: 0.5rem;
-    margin-bottom: 0.875rem;
-    border-bottom: 2px solid #15559a;
-  }
-  .cv-skill-tag {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.25rem 0.6rem;
-    background: #e0f7fa;
-    color: #15559a;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    margin: 0.2rem 0.2rem 0.2rem 0;
-  }
-  .cv-lang-item { display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 0; font-size: 0.8125rem; border-bottom: 1px solid #e8edf3; }
-  .cv-lang-item:last-child { border-bottom: none; }
-
-  /* ===== MAIN CONTENT ===== */
-  .cv-main { padding: 1.75rem 2rem; }
-  .cv-entry { margin-bottom: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid #f1f5f9; }
-  .cv-entry:last-child { border-bottom: none; margin-bottom: 0; }
-  .cv-entry-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.25rem; }
-  .cv-entry-title { font-weight: 700; font-size: 0.9375rem; color: #0f172a; }
-  .cv-entry-subtitle { font-size: 0.8125rem; color: #15559a; font-weight: 600; margin-bottom: 0.2rem; }
-  .cv-entry-date { font-size: 0.75rem; color: #94a3b8; white-space: nowrap; margin-left: 0.5rem; background: #f1f5f9; padding: 2px 8px; border-radius: 6px; }
-  .cv-entry-desc { font-size: 0.8125rem; color: #475569; line-height: 1.6; margin-top: 0.4rem; }
-
-  .cv-objective {
-    background: linear-gradient(135deg, #e0f7fa, #f4f8fc);
-    border-left: 3px solid #15559a;
-    padding: 0.875rem 1rem;
-    border-radius: 0 0.5rem 0.5rem 0;
-    font-size: 0.875rem;
-    color: #334155;
-    line-height: 1.65;
-    margin-bottom: 1.75rem;
-  }
-
-  /* ===== PRINT ===== */
+  /* Buộc trình duyệt giữ màu nền khi in / lưu PDF (mặc định các trình duyệt bỏ màu nền). */
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+  {% if not is_pdf %}
   @media print {
-    body { background: white; }
-    .cv-page { box-shadow: none; }
+    body { background: #fff; }
+    .cv-scroll { overflow: visible; }
+    .cv-page { box-shadow: none; width: 210mm; margin: 0; }
+    table.cv { height: 296mm; }
+    .entry, .objective, .gpa-box { page-break-inside: avoid; }
     .no-print { display: none !important; }
   }
+  {% endif %}
+  @media screen and (max-width: 840px) { .cv-page { margin: 0; } }
 
   {% if is_pdf %}
-  body { background: white; }
-  .cv-page { box-shadow: none; max-width: 100%; }
+  @font-face { font-family: 'CVFont'; src: url('{{ pdf_font_regular }}'); }
+  @font-face { font-family: 'CVFont'; font-weight: bold; src: url('{{ pdf_font_bold }}'); }
+  body, p, div, span, h1, h2, h3, h4, td { font-family: 'CVFont'; }
+  body { background: #ffffff; font-size: 9pt; }
+  .cv-name, .e-title, .e-sub, .m-title, .s-title { font-family: 'CVFont'; }
+  .cv-page { box-shadow: none; width: 100%; }
+  table.cv { height: 297mm; }
   {% endif %}
 </style>
 </head>
@@ -136,174 +105,108 @@
 {% endif %}
 
 <!-- CV Content -->
+<div class="cv-scroll">
 <div class="cv-page">
+<table class="cv" cellspacing="0" cellpadding="0">
+<tr>
+  <td class="side">
+    <div class="photo-wrap">
+      {% if avatar_src %}<img class="photo" src="{{ avatar_src }}" width="100" height="100" alt=""/>
+      {% elif student.avatar %}<img class="photo" src="{{ student.avatar.url }}" width="100" height="100" alt=""/>
+      {% else %}<div class="photo-init">{{ student.full_name|slice:":1"|upper }}</div>{% endif %}
+    </div>
 
-  <!-- Header -->
-  <div class="cv-header">
-    <div style="position:relative; z-index:1;">
+    <p class="s-title">LIÊN HỆ</p>
+    <p class="s-label">EMAIL</p>
+    <p class="s-value">{{ student.user.email }}</p>
+    {% if student.phone %}<p class="s-label">ĐIỆN THOẠI</p><p class="s-value">{{ student.phone }}</p>{% endif %}
+    {% if student.address %}<p class="s-label">ĐỊA CHỈ</p><p class="s-value">{{ student.address }}</p>{% endif %}
+    {% if student.student_id %}<p class="s-label">MÃ SỐ SINH VIÊN</p><p class="s-value">{{ student.student_id }}</p>{% endif %}
+
+    {% if student.gpa %}
+    <div class="gpa-box">
+      <p class="gpa-num">{{ student.gpa }}</p>
+      <p class="gpa-cap">Điểm trung bình tích lũy (thang 4)</p>
+    </div>
+    {% endif %}
+
+    {% if student.get_skills_list %}
+    <p class="s-title">KỸ NĂNG</p>
+    {% for skill in student.get_skills_list %}<p class="skill">{{ skill }}</p>{% endfor %}
+    {% endif %}
+
+    {% if cv.languages %}
+    <p class="s-title">NGOẠI NGỮ</p>
+    {% for lang_item in cv.get_languages_list %}<p class="skill">{{ lang_item }}</p>{% endfor %}
+    {% endif %}
+
+    {% if certifications %}
+    <p class="s-title">CHỨNG CHỈ</p>
+    {% for cert in certifications %}
+    <p class="side-strong">{{ cert.name }}</p>
+    <p class="side-sub">{% if cert.issuer %}{{ cert.issuer }}{% endif %}{% if cert.issue_date %} · {{ cert.issue_date|date:"m/Y" }}{% endif %}</p>
+    {% endfor %}
+    {% endif %}
+
+    {% if cv.activities %}
+    <p class="s-title">HOẠT ĐỘNG</p>
+    <p class="side-text">{{ cv.activities }}</p>
+    {% endif %}
+
+    {% if cv.references %}
+    <p class="s-title">THAM KHẢO</p>
+    <p class="side-text">{{ cv.references }}</p>
+    {% endif %}
+  </td>
+
+  <td class="main">
+    <div class="main-inner">
       <h1 class="cv-name">{{ student.full_name }}</h1>
-      <p class="cv-title">{{ student.major|default:"Sinh viên KGU" }}{% if student.graduation_year %} · Tốt nghiệp {{ student.graduation_year }}{% endif %}</p>
-      <div class="cv-contacts">
-        <span class="cv-contact-item">📧 {{ student.user.email }}</span>
-        {% if student.phone %}<span class="cv-contact-item">📞 {{ student.phone }}</span>{% endif %}
-        {% if student.address %}<span class="cv-contact-item">📍 {{ student.address }}</span>{% endif %}
-        {% if student.gpa %}<span class="cv-contact-item">🎓 GPA: {{ student.gpa }}</span>{% endif %}
-        {% if student.student_id %}<span class="cv-contact-item">🪪 MSSV: {{ student.student_id }}</span>{% endif %}
-      </div>
-    </div>
-  </div>
+      <p class="cv-role">{{ student.major|default:"Sinh viên Đại học Kiên Giang" }}{% if student.graduation_year %} · Tốt nghiệp {{ student.graduation_year }}{% endif %}</p>
+      <div class="cv-rule"></div>
 
-  <!-- Body -->
-  <div class="cv-body">
+      {% if cv.objective %}<div class="objective">{{ cv.objective }}</div>{% endif %}
 
-    <!-- Sidebar -->
-    <div class="cv-sidebar">
-
-      <!-- Kỹ năng -->
-      {% if student.get_skills_list %}
-      <div class="cv-section">
-        <h2 class="cv-section-title">Kỹ năng</h2>
-        <div>
-          {% for skill in student.get_skills_list %}
-          <span class="cv-skill-tag">{{ skill }}</span>
-          {% endfor %}
-        </div>
-      </div>
-      {% endif %}
-
-      <!-- Ngoại ngữ -->
-      {% if cv.languages %}
-      <div class="cv-section">
-        <h2 class="cv-section-title">Ngoại ngữ</h2>
-        <div>
-          {% for lang_item in cv.get_languages_list %}
-          <div class="cv-lang-item">
-            <span>{{ lang_item }}</span>
-          </div>
-          {% endfor %}
-        </div>
-      </div>
-      {% endif %}
-
-      <!-- Chứng chỉ -->
-      {% if certifications %}
-      <div class="cv-section">
-        <h2 class="cv-section-title">Chứng chỉ</h2>
-        {% for cert in certifications %}
-        <div style="margin-bottom: 0.75rem;">
-          <p style="font-weight: 700; font-size: 0.8125rem; color: #0f172a;">{{ cert.name }}</p>
-          {% if cert.issuer %}<p style="font-size: 0.75rem; color: #64748b;">{{ cert.issuer }}</p>{% endif %}
-          {% if cert.issue_date %}<p style="font-size: 0.6875rem; color: #94a3b8;">{{ cert.issue_date|date:"m/Y" }}</p>{% endif %}
-        </div>
-        {% endfor %}
-      </div>
-      {% endif %}
-
-      <!-- Sở thích / Hoạt động -->
-      {% if cv.activities %}
-      <div class="cv-section">
-        <h2 class="cv-section-title">Hoạt động</h2>
-        <p style="font-size: 0.8125rem; color: #475569; line-height: 1.6;">{{ cv.activities }}</p>
-      </div>
-      {% endif %}
-
-      <!-- Người tham khảo -->
-      {% if cv.references %}
-      <div class="cv-section">
-        <h2 class="cv-section-title">Tham khảo</h2>
-        <p style="font-size: 0.8125rem; color: #475569; line-height: 1.6;">{{ cv.references }}</p>
-      </div>
-      {% endif %}
-
-    </div>
-
-    <!-- Main Content -->
-    <div class="cv-main">
-
-      <!-- Mục tiêu nghề nghiệp -->
-      {% if cv.objective %}
-      <div class="cv-objective">
-        <strong style="font-size: 0.75rem; letter-spacing: 0.6px; text-transform: uppercase; color: #15559a; display: block; margin-bottom: 0.4rem;">MỤC TIÊU NGHỀ NGHIỆP</strong>
-        {{ cv.objective }}
-      </div>
-      {% endif %}
-
-      <!-- Kinh nghiệm làm việc -->
       {% if experiences %}
-      <div class="cv-section">
-        <h2 class="cv-section-title">Kinh nghiệm làm việc</h2>
-        {% for exp in experiences %}
-        <div class="cv-entry">
-          <div class="cv-entry-header">
-            <div>
-              <p class="cv-entry-title">{{ exp.position }}</p>
-              <p class="cv-entry-subtitle">{{ exp.company }}</p>
-            </div>
-            <span class="cv-entry-date">
-              {{ exp.start_date|date:"m/Y" }} —
-              {% if exp.is_current %}Hiện tại{% else %}{{ exp.end_date|date:"m/Y"|default:"?" }}{% endif %}
-            </span>
-          </div>
-          {% if exp.description %}
-          <p class="cv-entry-desc">{{ exp.description }}</p>
-          {% endif %}
-        </div>
-        {% endfor %}
+      <p class="m-title">KINH NGHIỆM LÀM VIỆC</p>
+      {% for exp in experiences %}
+      <div class="entry">
+        <p class="e-title">{{ exp.position }}</p>
+        <p class="e-sub">{{ exp.company }}</p>
+        <p class="e-date">{{ exp.start_date|date:"m/Y" }} — {% if exp.is_current %}Hiện tại{% else %}{{ exp.end_date|date:"m/Y"|default:"?" }}{% endif %}</p>
+        {% if exp.description %}<p class="e-desc">{{ exp.description }}</p>{% endif %}
       </div>
+      {% endfor %}
       {% endif %}
 
-      <!-- Học vấn -->
       {% if educations %}
-      <div class="cv-section">
-        <h2 class="cv-section-title">Học vấn</h2>
-        {% for edu in educations %}
-        <div class="cv-entry">
-          <div class="cv-entry-header">
-            <div>
-              <p class="cv-entry-title">{{ edu.degree }}{% if edu.field %} - {{ edu.field }}{% endif %}</p>
-              <p class="cv-entry-subtitle">{{ edu.school }}</p>
-            </div>
-            <span class="cv-entry-date">
-              {{ edu.start_year }} — {% if edu.is_current %}Hiện tại{% else %}{{ edu.end_year|default:"?" }}{% endif %}
-            </span>
-          </div>
-          {% if edu.description %}
-          <p class="cv-entry-desc">{{ edu.description }}</p>
-          {% endif %}
-        </div>
-        {% endfor %}
+      <p class="m-title">HỌC VẤN</p>
+      {% for edu in educations %}
+      <div class="entry">
+        <p class="e-title">{{ edu.degree }}{% if edu.field %} - {{ edu.field }}{% endif %}</p>
+        <p class="e-sub">{{ edu.school }}</p>
+        <p class="e-date">{{ edu.start_year }} — {% if edu.is_current %}Hiện tại{% else %}{{ edu.end_year|default:"?" }}{% endif %}</p>
+        {% if edu.description %}<p class="e-desc">{{ edu.description }}</p>{% endif %}
+      </div>
+      {% endfor %}
+      {% elif student.major %}
+      <p class="m-title">HỌC VẤN</p>
+      <div class="entry">
+        <p class="e-title">Đại học Kiên Giang</p>
+        <p class="e-sub">{{ student.major }}</p>
+        {% if student.graduation_year %}<p class="e-date">{{ student.graduation_year|add:"-4" }} — {{ student.graduation_year }}</p>{% endif %}
       </div>
       {% endif %}
 
-      <!-- Học vấn chính (từ profile) nếu chưa có entries -->
-      {% if not educations and student.major %}
-      <div class="cv-section">
-        <h2 class="cv-section-title">Học vấn</h2>
-        <div class="cv-entry">
-          <div class="cv-entry-header">
-            <div>
-              <p class="cv-entry-title">Đại học Kiên Giang</p>
-              <p class="cv-entry-subtitle">{{ student.major }}</p>
-            </div>
-            {% if student.graduation_year %}
-            <span class="cv-entry-date">{{ student.graduation_year|add:"-4" }} — {{ student.graduation_year }}</span>
-            {% endif %}
-          </div>
-          {% if student.gpa %}<p class="cv-entry-desc">GPA: {{ student.gpa }}/4.0</p>{% endif %}
-        </div>
-      </div>
-      {% endif %}
-
-      <!-- Giới thiệu bản thân -->
       {% if student.bio %}
-      <div class="cv-section">
-        <h2 class="cv-section-title">Giới thiệu bản thân</h2>
-        <p style="font-size: 0.875rem; color: #334155; line-height: 1.7;">{{ student.bio }}</p>
-      </div>
+      <p class="m-title">GIỚI THIỆU BẢN THÂN</p>
+      <p class="bio">{{ student.bio }}</p>
       {% endif %}
-
     </div>
-  </div>
+  </td>
+</tr>
+</table>
+</div>
 </div>
 
 {% if readonly_application or not is_pdf %}

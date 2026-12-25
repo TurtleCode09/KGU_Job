@@ -8,7 +8,7 @@ from jobs.models import Job
 from .models import Application, ApplicationStatusHistory
 
 
-class ApplicationCvTests(TestCase):
+class CvFixtureMixin:
     def setUp(self):
         self.student_user = User.objects.create_user(
             email='student@example.com',
@@ -47,6 +47,8 @@ class ApplicationCvTests(TestCase):
             if application.cv_file:
                 application.cv_file.delete(save=False)
 
+
+class ApplicationCvTests(CvFixtureMixin, TestCase):
     def test_online_cv_is_recorded_and_visible_to_job_employer(self):
         self.client.force_login(self.student_user)
         response = self.client.post(reverse('apply_job', args=[self.job.pk]), {
@@ -326,3 +328,44 @@ class JobDetailRedesignTests(TestCase):
         self.assertContains(page, 'Chỉ còn 3 ngày')
         self.assertContains(page, 'Kinh nghiệm Android 2+ năm')
         self.assertContains(page, 'Relocation package')
+
+
+class ApplyDeadlineTests(CvFixtureMixin, TestCase):
+    def test_cannot_apply_after_deadline(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        Job.objects.filter(pk=self.job.pk).update(deadline=timezone.localdate() - timedelta(days=1))
+        self.client.force_login(self.student_user)
+        resp = self.client.post(reverse('apply_job', args=[self.job.pk]), {'cv_type': 'online', 'cover_letter': 'x'})
+        self.assertEqual(resp.status_code, 302)
+        self.assertFalse(Application.objects.filter(student=self.student, job=self.job).exists())
+
+    def test_can_apply_on_deadline_day(self):
+        from django.utils import timezone
+        Job.objects.filter(pk=self.job.pk).update(deadline=timezone.localdate())
+        self.client.force_login(self.student_user)
+        self.client.post(reverse('apply_job', args=[self.job.pk]), {'cv_type': 'online', 'cover_letter': 'x'})
+        self.assertTrue(Application.objects.filter(student=self.student, job=self.job).exists())
+
+
+class StudentListPagesTests(CvFixtureMixin, TestCase):
+    def test_my_applications_shows_progress_and_filters(self):
+        self.client.force_login(self.student_user)
+        Application.objects.create(student=self.student, job=self.job, cv_source='online', status='interview')
+        resp = self.client.get(reverse('my_applications'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.context['counts']['interview'], 1)
+        filtered = self.client.get(reverse('my_applications') + '?status=accepted')
+        self.assertEqual(filtered.status_code, 200)
+        self.assertEqual(len(filtered.context['applications']), 0)
+
+    def test_saved_jobs_marks_expired_and_applied(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from .models import SavedJob
+        Job.objects.filter(pk=self.job.pk).update(deadline=timezone.localdate() - timedelta(days=1))
+        SavedJob.objects.create(student=self.student, job=self.job)
+        self.client.force_login(self.student_user)
+        resp = self.client.get(reverse('saved_jobs'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(resp.context['saved_jobs'][0].expired)

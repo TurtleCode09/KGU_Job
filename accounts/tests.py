@@ -534,3 +534,95 @@ class RegisterPageRedesignTests(TestCase):
         })
         self.assertRedirects(response, reverse('manage_jobs'))
         self.assertEqual(Employer.objects.get(user__email='hr@congty.vn').company_name, 'Công ty KGU Tech')
+
+
+class CvPdfVietnameseFontTests(TestCase):
+    def test_pdf_embeds_unicode_font(self):
+        user = User.objects.create_user(email='pdf@example.com', password='SecurePass938!', role='student')
+        student = Student.objects.create(user=user, full_name='Nguyễn Thị Ánh')
+        CVProfile.objects.create(student=student, objective='Lập trình viên phụ trách hệ thống')
+        self.client.force_login(user)
+        resp = self.client.get(reverse('cv_export_pdf'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp['Content-Type'], 'application/pdf')
+        self.assertIn(b'DejaVu', resp.content)
+
+
+class CvBuilderEditTests(TestCase):
+    """Sửa kinh nghiệm, học vấn, chứng chỉ đã thêm trong trình tạo CV."""
+
+    def setUp(self):
+        from .models import CVProfile, CVExperience, CVEducation, CVCertification
+        self.user = User.objects.create_user(email='sv@example.com', password='SecurePass938!', role='student')
+        self.student = Student.objects.create(user=self.user, full_name='Sinh Viên')
+        self.cv = CVProfile.objects.create(student=self.student)
+        self.exp = CVExperience.objects.create(cv=self.cv, company='VNPT', position='Thực tập sinh', start_date='2026-01-01')
+        self.edu = CVEducation.objects.create(cv=self.cv, school='ĐH Kiên Giang', degree='Kỹ sư', start_year=2023)
+        self.cert = CVCertification.objects.create(cv=self.cv, name='IELTS')
+        other = User.objects.create_user(email='sv2@example.com', password='SecurePass938!', role='student')
+        other_student = Student.objects.create(user=other, full_name='Khác')
+        self.other_cv = CVProfile.objects.create(student=other_student)
+        self.other_exp = CVExperience.objects.create(cv=self.other_cv, company='FPT', position='Dev', start_date='2026-01-01')
+        self.client.force_login(self.user)
+
+    def test_edit_experience(self):
+        resp = self.client.post(reverse('cv_builder'), {
+            'action': f'edit_exp_{self.exp.pk}',
+            f'exp{self.exp.pk}-company': 'VNPT An Giang',
+            f'exp{self.exp.pk}-position': 'Lập trình viên',
+            f'exp{self.exp.pk}-start_date': '2026-02-01',
+            f'exp{self.exp.pk}-end_date': '2026-06-01',
+            f'exp{self.exp.pk}-description': 'Viết API',
+        })
+        self.assertRedirects(resp, reverse('cv_builder') + '#tab-experience', fetch_redirect_response=False)
+        self.exp.refresh_from_db()
+        self.assertEqual(self.exp.company, 'VNPT An Giang')
+        self.assertEqual(self.exp.position, 'Lập trình viên')
+
+    def test_edit_education(self):
+        self.client.post(reverse('cv_builder'), {
+            'action': f'edit_edu_{self.edu.pk}',
+            f'edu{self.edu.pk}-school': 'Trường ĐH Kiên Giang',
+            f'edu{self.edu.pk}-degree': 'Cử nhân',
+            f'edu{self.edu.pk}-start_year': '2022',
+            f'edu{self.edu.pk}-end_year': '2026',
+        })
+        self.edu.refresh_from_db()
+        self.assertEqual(self.edu.degree, 'Cử nhân')
+        self.assertEqual(self.edu.start_year, 2022)
+
+    def test_edit_certification(self):
+        self.client.post(reverse('cv_builder'), {
+            'action': f'edit_cert_{self.cert.pk}',
+            f'cert{self.cert.pk}-name': 'IELTS 6.5',
+        })
+        self.cert.refresh_from_db()
+        self.assertEqual(self.cert.name, 'IELTS 6.5')
+
+    def test_invalid_edit_keeps_data_and_shows_form_open(self):
+        resp = self.client.post(reverse('cv_builder'), {
+            'action': f'edit_exp_{self.exp.pk}',
+            f'exp{self.exp.pk}-company': '',
+            f'exp{self.exp.pk}-position': 'X',
+            f'exp{self.exp.pk}-start_date': '2026-02-01',
+        })
+        self.assertEqual(resp.status_code, 200)
+        self.exp.refresh_from_db()
+        self.assertEqual(self.exp.company, 'VNPT')
+        self.assertContains(resp, 'entry-edit open')
+
+    def test_cannot_edit_entry_of_another_student(self):
+        resp = self.client.post(reverse('cv_builder'), {
+            'action': f'edit_exp_{self.other_exp.pk}',
+            f'exp{self.other_exp.pk}-company': 'Hack',
+            f'exp{self.other_exp.pk}-position': 'Hack',
+            f'exp{self.other_exp.pk}-start_date': '2026-02-01',
+        })
+        self.assertEqual(resp.status_code, 404)
+        self.other_exp.refresh_from_db()
+        self.assertEqual(self.other_exp.company, 'FPT')
+
+    def test_builder_page_renders_edit_buttons(self):
+        resp = self.client.get(reverse('cv_builder'))
+        self.assertContains(resp, f'edit-exp-{self.exp.pk}')
+        self.assertContains(resp, f'value="{self.exp.company}"')

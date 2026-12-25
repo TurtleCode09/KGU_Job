@@ -80,12 +80,18 @@ def inbox_view(request):
     if request.user.role not in {'student', 'employer'}:
         return redirect('home')
 
-    conversations = _decorate_conversations(
+    all_conversations = list(_decorate_conversations(
         _participant_conversations(request.user),
         request.user,
-    )
+    ))
+    unread_conversations = [item for item in all_conversations if item.unread_count]
+    only_unread = request.GET.get('filter') == 'unread'
     return render(request, 'conversations/inbox.html', {
-        'conversations': conversations,
+        'conversations': unread_conversations if only_unread else all_conversations,
+        'total_count': len(all_conversations),
+        'unread_count': sum(item.unread_count for item in all_conversations),
+        'unread_conversation_count': len(unread_conversations),
+        'only_unread': only_unread,
     })
 
 

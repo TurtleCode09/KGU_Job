@@ -4,7 +4,7 @@ from jobs.models import Job
 
 
 class Command(BaseCommand):
-    help = 'Tạo dữ liệu mẫu cho KGU Job Hub'
+    help = 'Tạo dữ liệu mẫu cho KGU Job'
 
     def handle(self, *args, **kwargs):
         # Admin

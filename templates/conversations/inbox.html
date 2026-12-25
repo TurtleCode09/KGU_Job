@@ -2,94 +2,152 @@
 {% block title %}Tin nhắn - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
 
 {% block extra_style %}
-  .message-shell {
-    background:
-      radial-gradient(circle at top left, rgba(21, 85, 154, 0.1), transparent 32rem),
-      #f8fafc;
-  }
-  .conversation-card {
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-  }
-  .conversation-card:hover {
-    border-color: #b9ddf7;
-    box-shadow: 0 14px 30px rgba(71, 34, 147, 0.08);
-    transform: translateY(-1px);
-  }
+/* Bảng màu và kiểu chữ của site (Inter + Manrope, xanh KGU, cam nhấn). */
+:root {
+  --ink: #0a2544; --muted: #4a6382; --faint: #6b82a0; --paper: #f4f8fc; --surface: #ffffff;
+  --line: #cfe0f0; --line-strong: #b5cde4; --primary: #15559a; --primary-dark: #0d3d70; --primary-light: #2372c8;
+  --primary-tint: #e0effb; --secondary: #f37021; --secondary-dark: #d95a10; --accent: #00a8b5;
+  --ok: #1b7a46; --warn: #9a6700; --bad: #b42318; --radius: 12px;
+}
+/* Hộp thư: một danh sách liền khối, tin chưa đọc in đậm và có chấm xanh. */
+.pg { width: 100%; max-width: 1120px; margin: 0 auto; padding: 1.75rem 1.25rem 3rem; }
+.pg-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.pg-head h1 { margin: 0; font-size: 1.6rem; font-weight: 700; color: var(--ink); }
+.pg-head p { margin: .2rem 0 0; color: var(--muted); font-size: .92rem; }
+.pg-btn { display: inline-flex; align-items: center; gap: .4rem; padding: .55rem 1rem; border-radius: var(--radius); font-size: .9rem; font-weight: 600; text-decoration: none; border: 1px solid var(--primary); background: var(--primary); color: #fff; }
+.pg-btn:hover { background: var(--primary-dark); }
+.pg-btn .material-symbols-outlined { font-size: 1.1rem; }
+
+.ib-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: .75rem; }
+.ib-tabs { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; background: #fff; }
+.ib-tab { padding: .45rem .9rem; font-size: .88rem; color: var(--muted); text-decoration: none; border-right: 1px solid var(--line); }
+.ib-tab:last-child { border-right: 0; }
+.ib-tab:hover { background: #f6faff; }
+.ib-tab.is-active { background: var(--primary-tint); color: var(--primary-dark); font-weight: 600; }
+.ib-tab b { font-weight: 600; margin-left: .25rem; }
+.ib-search { position: relative; }
+.ib-search .material-symbols-outlined { position: absolute; left: .6rem; top: 50%; transform: translateY(-50%); font-size: 1.1rem; color: var(--faint); pointer-events: none; }
+.ib-search input { width: 16rem; max-width: 100%; height: 2.4rem; padding: 0 .75rem 0 2.1rem; }
+
+.ib-list { box-shadow: 0 10px 28px rgba(10,37,68,.07); background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+.ib-row { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: .95rem 1.25rem .95rem 1.5rem; border-top: 1px solid var(--line); text-decoration: none; color: inherit; }
+.ib-row:first-child { border-top: 0; }
+.ib-row:hover { background: #f6faff; }
+.ib-row.is-unread::before { content: ''; position: absolute; left: .55rem; top: 50%; width: .5rem; height: .5rem; margin-top: -.25rem; border-radius: 50%; background: var(--secondary); }
+.ib-avatar { width: 3rem; height: 3rem; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--primary-tint); color: var(--primary-dark); font-weight: 700; border: 1px solid var(--line); }
+.ib-avatar img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
+.ib-top { display: flex; align-items: baseline; gap: .6rem; min-width: 0; }
+.ib-name { margin: 0; font-size: 1rem; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ib-sub { font-size: .8rem; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ib-preview { margin: .15rem 0 0; font-size: .9rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ib-row.is-unread .ib-preview { color: var(--ink); font-weight: 600; }
+.ib-preview.is-empty { font-style: italic; color: var(--faint); }
+.ib-side { text-align: right; display: grid; gap: .3rem; justify-items: end; font-size: .8rem; color: var(--faint); }
+.ib-badge { min-width: 1.4rem; height: 1.4rem; padding: 0 .4rem; border-radius: 999px; background: var(--secondary); color: #fff; font-size: .75rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+
+.ib-empty { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 2rem 1.5rem; }
+.ib-empty h2 { margin: 0 0 .3rem; font-size: 1.1rem; font-weight: 600; }
+.ib-empty p { margin: 0 0 1.1rem; color: var(--muted); max-width: 60ch; }
+@media (max-width: 560px) { .ib-sub { display: none; } .ib-search input { width: 100%; } .ib-search { width: 100%; } }
+
+/* Hòa với giao diện chung: bố cục cùng bề rộng với thanh đường dẫn, tiêu đề Manrope, nút chuyển màu xanh, thẻ bo tròn. */
+.pg { min-height: 100vh; max-width: 80rem !important; padding: 2.25rem 1rem 4rem !important; }
+@media (min-width: 1024px) { .pg { padding-left: 2.5rem !important; padding-right: 2.5rem !important; } }
+.pg h1, .pg h2, .pg h3 { font-family: 'Manrope', 'Inter', sans-serif; }
+.pg-head h1 { font-weight: 800; color: var(--primary-dark); letter-spacing: -.01em; }
+.pg-btn { border-radius: 10px; font-weight: 700; }
+.pg-btn:not(.pg-btn--ghost):not(.pg-btn--off) { background: linear-gradient(135deg, #0d3d70, #008e9b); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(13,61,112,.2); }
+.pg-btn:not(.pg-btn--ghost):not(.pg-btn--off):hover { background: linear-gradient(135deg, #0d3d70, #008e9b); filter: brightness(1.08); }
+.pg-btn--ghost { border-color: var(--line-strong); }
+.pg input[type=search], .pg input[type=text], .pg select { border: 1px solid var(--line-strong); border-radius: 10px; background: #fff; color: var(--ink); font-size: .9rem; }
+.pg input:focus, .pg select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(21,85,154,.18); }
 {% endblock %}
 
 {% block body %}
 {% include 'partials/navbar.html' %}
 
-<main class="message-shell min-h-screen pt-24 pb-16 px-4 sm:px-6">
-  <div class="max-w-4xl mx-auto">
-    <div class="flex items-end justify-between gap-4 mb-7">
-      <div>
-        <p class="text-sm font-semibold text-primary mb-1">Kết nối trực tiếp</p>
-        <h1 class="text-3xl font-extrabold text-slate-900">Tin nhắn</h1>
-        <p class="text-sm text-slate-500 mt-1">Trao đổi giữa sinh viên và nhà tuyển dụng.</p>
-      </div>
-      {% if unread_message_count %}
-      <span class="inline-flex items-center gap-2 rounded-full bg-blue-100 px-3 py-1.5 text-sm font-bold text-primary">
-        <span class="material-symbols-outlined text-base">mark_email_unread</span>
-        {{ unread_message_count }} chưa đọc
-      </span>
-      {% endif %}
+<main class="pg">
+  <div class="pg-head">
+    <div>
+      <h1>Tin nhắn</h1>
+      <p>Trao đổi trực tiếp giữa sinh viên và nhà tuyển dụng.</p>
     </div>
+  </div>
 
-    {% if conversations %}
-    <div class="space-y-3">
-      {% for item in conversations %}
-      <a href="{% url 'conversation_detail' item.pk %}" class="conversation-card block rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-        <div class="flex items-center gap-4">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-accent text-white flex items-center justify-center font-extrabold flex-shrink-0 overflow-hidden">
-            {% if item.display_image %}<img src="{{ item.display_image }}" alt="" class="w-full h-full object-cover bg-white"/>{% else %}{{ item.display_initial }}{% endif %}
-          </div>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center justify-between gap-3">
-              <h2 class="font-bold text-slate-900 truncate">{{ item.display_name }}</h2>
-              {% if item.last_message %}
-              <time class="text-xs text-slate-400 flex-shrink-0">{{ item.last_message.created_at|date:"H:i d/m" }}</time>
-              {% endif %}
-            </div>
-            <p class="text-xs text-slate-500 mb-1">{{ item.display_subtitle }}</p>
-            {% if item.last_message %}
-            <p class="text-sm {% if item.unread_count %}font-semibold text-slate-800{% else %}text-slate-500{% endif %} truncate">
-              {% if item.last_message.sender_id == user.id %}Bạn: {% endif %}{{ item.last_message.body }}
-            </p>
-            {% else %}
-            <p class="text-sm text-slate-400 italic">Bắt đầu cuộc trò chuyện</p>
-            {% endif %}
-          </div>
-          {% if item.unread_count %}
-          <span class="min-w-6 h-6 px-1.5 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center">
-            {{ item.unread_count }}
-          </span>
-          {% else %}
-          <span class="material-symbols-outlined text-slate-300">chevron_right</span>
-          {% endif %}
+  {% if total_count %}
+  <div class="ib-bar">
+    <nav class="ib-tabs" aria-label="Lọc tin nhắn">
+      <a class="ib-tab{% if not only_unread %} is-active{% endif %}" href="{% url 'inbox' %}">Tất cả<b>{{ total_count }}</b></a>
+      <a class="ib-tab{% if only_unread %} is-active{% endif %}" href="?filter=unread">Chưa đọc<b>{{ unread_count }}</b></a>
+    </nav>
+    <label class="ib-search">
+      <span class="material-symbols-outlined">search</span>
+      <input type="search" id="ib-filter" placeholder="Tìm theo tên" autocomplete="off" aria-label="Tìm cuộc trò chuyện theo tên"/>
+    </label>
+  </div>
+  {% endif %}
+
+  {% if conversations %}
+  <div class="ib-list" id="ib-list">
+    {% for item in conversations %}
+    <a href="{% url 'conversation_detail' item.pk %}" class="ib-row{% if item.unread_count %} is-unread{% endif %}" data-name="{{ item.display_name|lower }}">
+      <div class="ib-avatar">{% if item.display_image %}<img src="{{ item.display_image }}" alt=""/>{% else %}{{ item.display_initial }}{% endif %}</div>
+      <div style="min-width:0">
+        <div class="ib-top">
+          <h2 class="ib-name">{{ item.display_name }}</h2>
+          <span class="ib-sub">{{ item.display_subtitle }}</span>
         </div>
-      </a>
-      {% endfor %}
-    </div>
-    {% else %}
-    <div class="rounded-3xl border border-slate-200 bg-white px-6 py-20 text-center shadow-sm">
-      <div class="w-16 h-16 rounded-2xl bg-blue-50 text-primary flex items-center justify-center mx-auto mb-5">
-        <span class="material-symbols-outlined text-3xl">forum</span>
+        {% if item.last_message %}
+        <p class="ib-preview">{% if item.last_message.sender_id == user.id %}Bạn: {% endif %}{{ item.last_message.body }}</p>
+        {% else %}
+        <p class="ib-preview is-empty">Chưa có tin nhắn nào</p>
+        {% endif %}
       </div>
-      <h2 class="text-xl font-bold text-slate-800 mb-2">Chưa có cuộc trò chuyện</h2>
-      {% if user.role == 'student' %}
-      <p class="text-slate-500 mb-6">Bạn có thể nhắn cho nhà tuyển dụng từ trang chi tiết việc làm hoặc đơn ứng tuyển.</p>
-      <a href="{% url 'home' %}" class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark transition">
-        <span class="material-symbols-outlined text-base">search</span>Tìm việc làm
-      </a>
-      {% else %}
-      <p class="text-slate-500 mb-6">Bạn có thể bắt đầu trò chuyện từ trang tìm ứng viên hoặc danh sách đơn ứng tuyển.</p>
-      <a href="{% url 'search_candidates' %}" class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark transition">
-        <span class="material-symbols-outlined text-base">group_search</span>Tìm ứng viên
-      </a>
-      {% endif %}
-    </div>
+      <div class="ib-side">
+        {% if item.last_message %}<time>{{ item.last_message.created_at|date:"H:i d/m" }}</time>{% endif %}
+        {% if item.unread_count %}<span class="ib-badge">{{ item.unread_count }}</span>{% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  <p id="ib-none" class="ib-empty" style="display:none">Không có cuộc trò chuyện nào khớp với tên đã nhập.</p>
+  {% elif total_count %}
+  <div class="ib-empty">
+    <h2>Không có tin nhắn chưa đọc</h2>
+    <p>Bạn đã đọc hết các cuộc trò chuyện.</p>
+    <a href="{% url 'inbox' %}" class="pg-btn">Xem tất cả</a>
+  </div>
+  {% else %}
+  <div class="ib-empty">
+    <h2>Chưa có cuộc trò chuyện</h2>
+    {% if user.role == 'student' %}
+    <p>Bạn có thể nhắn cho nhà tuyển dụng từ trang chi tiết việc làm hoặc từ danh sách đơn ứng tuyển.</p>
+    <a href="{% url 'home' %}" class="pg-btn"><span class="material-symbols-outlined">search</span>Tìm việc làm</a>
+    {% else %}
+    <p>Bạn có thể bắt đầu trò chuyện từ trang tìm ứng viên hoặc danh sách đơn ứng tuyển.</p>
+    <a href="{% url 'search_candidates' %}" class="pg-btn"><span class="material-symbols-outlined">group_search</span>Tìm ứng viên</a>
     {% endif %}
   </div>
+  {% endif %}
 </main>
+{% endblock %}
+
+{% block extra_script %}
+<script>
+(function () {
+  var input = document.getElementById('ib-filter');
+  if (!input) return;
+  var rows = document.querySelectorAll('#ib-list .ib-row');
+  var none = document.getElementById('ib-none');
+  input.addEventListener('input', function () {
+    var q = input.value.trim().toLowerCase(), shown = 0;
+    rows.forEach(function (row) {
+      var ok = !q || row.dataset.name.indexOf(q) !== -1;
+      row.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+    if (none) none.style.display = shown ? 'none' : '';
+  });
+})();
+</script>
 {% endblock %}

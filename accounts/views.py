@@ -1,14 +1,16 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import transaction
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.template.loader import get_template
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.text import slugify
 from django.views.decorators.http import require_POST
+from pathlib import Path
 import logging
 import random
 import secrets
@@ -209,6 +211,19 @@ def profile_view(request):
 
 # ===== CV BUILDER VIEWS =====
 
+def _cv_back(tab):
+    """Quay lại trình tạo CV và mở đúng tab vừa thao tác."""
+    return HttpResponseRedirect(reverse('cv_builder') + '#' + tab)
+
+
+# (tiền tố action, model, form, tiền tố form, tên hiển thị, tab)
+CV_EDIT_ACTIONS = [
+    ('edit_exp_', CVExperience, CVExperienceForm, 'exp', 'kinh nghiệm làm việc', 'tab-experience'),
+    ('edit_edu_', CVEducation, CVEducationForm, 'edu', 'học vấn', 'tab-education'),
+    ('edit_cert_', CVCertification, CVCertificationForm, 'cert', 'chứng chỉ', 'tab-skills'),
+]
+
+
 @login_required
 def cv_builder_view(request):
     """Trang xây dựng CV trực tuyến"""
@@ -219,42 +234,61 @@ def cv_builder_view(request):
     student = get_object_or_404(Student, user=request.user)
     cv, _ = CVProfile.objects.get_or_create(student=student)
 
-    # Xử lý xóa các entries
+    active_tab = ''
+    bound_edit_forms = {}  # (tiền tố form, pk) -> form đang có lỗi
+
     if request.method == 'POST':
         action = request.POST.get('action', '')
 
-        # Xóa kinh nghiệm
+        # Xóa kinh nghiệm / học vấn / chứng chỉ (luôn lọc theo CV của chính người dùng)
         if action.startswith('delete_exp_'):
-            exp_id = action.replace('delete_exp_', '')
-            CVExperience.objects.filter(pk=exp_id, cv=cv).delete()
+            CVExperience.objects.filter(pk=action.replace('delete_exp_', ''), cv=cv).delete()
             messages.success(request, 'Đã xóa kinh nghiệm.')
-            return redirect('cv_builder')
+            return _cv_back('tab-experience')
 
-        # Xóa học vấn
         if action.startswith('delete_edu_'):
-            edu_id = action.replace('delete_edu_', '')
-            CVEducation.objects.filter(pk=edu_id, cv=cv).delete()
+            CVEducation.objects.filter(pk=action.replace('delete_edu_', ''), cv=cv).delete()
             messages.success(request, 'Đã xóa học vấn.')
-            return redirect('cv_builder')
+            return _cv_back('tab-education')
 
-        # Xóa chứng chỉ
         if action.startswith('delete_cert_'):
-            cert_id = action.replace('delete_cert_', '')
-            CVCertification.objects.filter(pk=cert_id, cv=cv).delete()
+            CVCertification.objects.filter(pk=action.replace('delete_cert_', ''), cv=cv).delete()
             messages.success(request, 'Đã xóa chứng chỉ.')
-            return redirect('cv_builder')
+            return _cv_back('tab-skills')
 
+        # Sửa một mục đã thêm
+        handled = False
+        for act_prefix, model, form_cls, form_prefix, label, tab in CV_EDIT_ACTIONS:
+            if action.startswith(act_prefix):
+                handled = True
+                active_tab = tab
+                pk = action[len(act_prefix):]
+                if not pk.isdigit():
+                    raise Http404
+                obj = get_object_or_404(model, pk=pk, cv=cv)
+                edit_form = form_cls(request.POST, instance=obj, prefix=f'{form_prefix}{obj.pk}')
+                if edit_form.is_valid():
+                    edit_form.save()
+                    messages.success(request, f'Đã cập nhật {label}!')
+                    return _cv_back(tab)
+                bound_edit_forms[(form_prefix, obj.pk)] = edit_form
+                messages.error(request, f'Vui lòng kiểm tra lại thông tin {label}.')
+                break
+
+        if handled:
+            pass
         # Thêm kinh nghiệm
-        if action == 'add_experience':
+        elif action == 'add_experience':
             exp_form = CVExperienceForm(request.POST)
             if exp_form.is_valid():
                 exp = exp_form.save(commit=False)
                 exp.cv = cv
                 exp.save()
                 messages.success(request, 'Đã thêm kinh nghiệm làm việc!')
-                return redirect('cv_builder')
+                return _cv_back('tab-experience')
             else:
                 messages.error(request, 'Vui lòng điền đầy đủ thông tin kinh nghiệm.')
+                active_tab = 'tab-experience'
 
         # Thêm học vấn
         elif action == 'add_education':
@@ -264,9 +298,10 @@ def cv_builder_view(request):
                 edu.cv = cv
                 edu.save()
                 messages.success(request, 'Đã thêm thông tin học vấn!')
-                return redirect('cv_builder')
+                return _cv_back('tab-education')
             else:
                 messages.error(request, 'Vui lòng điền đầy đủ thông tin học vấn.')
+                active_tab = 'tab-education'
 
         # Thêm chứng chỉ
         elif action == 'add_certification':
@@ -276,9 +311,10 @@ def cv_builder_view(request):
                 cert.cv = cv
                 cert.save()
                 messages.success(request, 'Đã thêm chứng chỉ!')
-                return redirect('cv_builder')
+                return _cv_back('tab-skills')
             else:
                 messages.error(request, 'Vui lòng điền đầy đủ thông tin chứng chỉ.')
+                active_tab = 'tab-skills'
 
         # Lưu thông tin tổng quan
         else:
@@ -287,6 +323,15 @@ def cv_builder_view(request):
                 profile_form.save()
                 messages.success(request, 'Đã lưu thông tin CV!')
                 return redirect('cv_builder')
+
+    def with_edit_forms(queryset, form_cls, form_prefix):
+        """Gắn form sửa (đã điền sẵn dữ liệu) vào từng mục."""
+        items = list(queryset)
+        for item in items:
+            bound = bound_edit_forms.get((form_prefix, item.pk))
+            item.edit_form = bound or form_cls(instance=item, prefix=f'{form_prefix}{item.pk}')
+            item.edit_open = bound is not None
+        return items
 
     cv_form = CVProfileForm(instance=cv)
     exp_form = CVExperienceForm()
@@ -300,9 +345,10 @@ def cv_builder_view(request):
         'exp_form': exp_form,
         'edu_form': edu_form,
         'cert_form': cert_form,
-        'experiences': cv.experiences.all(),
-        'educations': cv.educations.all(),
-        'certifications': cv.certifications.all(),
+        'experiences': with_edit_forms(cv.experiences.all(), CVExperienceForm, 'exp'),
+        'educations': with_edit_forms(cv.educations.all(), CVEducationForm, 'edu'),
+        'certifications': with_edit_forms(cv.certifications.all(), CVCertificationForm, 'cert'),
+        'active_tab': active_tab,
     }
     return render(request, 'accounts/cv_builder.html', context)
 
@@ -322,6 +368,27 @@ def cv_preview_view(request):
         'certifications': cv.certifications.all(),
     }
     return render(request, 'accounts/cv_preview.html', context)
+
+
+def _cv_avatar_data_uri(student, size=400):
+    """Ảnh đại diện cắt vuông, nhúng trực tiếp vào PDF (xhtml2pdf không tự đọc được đường dẫn /media/)."""
+    if not student.avatar:
+        return None
+    try:
+        import base64
+        from io import BytesIO
+        from PIL import Image
+        with student.avatar.open('rb') as fh:
+            img = Image.open(fh)
+            img = img.convert('RGB')
+        w, h = img.size
+        side = min(w, h)
+        img = img.crop(((w - side) // 2, (h - side) // 2, (w + side) // 2, (h + side) // 2)).resize((size, size))
+        buf = BytesIO()
+        img.save(buf, 'JPEG', quality=88)
+        return 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode('ascii')
+    except Exception:
+        return None
 
 
 @login_required
@@ -345,9 +412,22 @@ def cv_export_pdf_view(request):
         from io import BytesIO
 
         template = get_template('accounts/cv_preview.html')
-        html = template.render({**context, 'is_pdf': True})
+        fonts_dir = Path(settings.BASE_DIR) / 'static' / 'fonts'
+        html = template.render({
+            **context,
+            'is_pdf': True,
+            'avatar_src': _cv_avatar_data_uri(student),
+            'pdf_font_regular': str(fonts_dir / 'DejaVuSans.ttf'),
+            'pdf_font_bold': str(fonts_dir / 'DejaVuSans-Bold.ttf'),
+        })
         result = BytesIO()
-        pdf = pisa.pisaDocument(BytesIO(html.encode('UTF-8')), result)
+        try:
+            pdf = pisa.pisaDocument(BytesIO(html.encode('UTF-8')), result)
+        except Exception:
+            # Một số phiên bản xhtml2pdf/reportlab lỗi khi dựng bố cục: báo lỗi nhẹ nhàng thay vì trang 500.
+            logger.exception('Không thể tạo PDF cho CV của sinh viên %s', student.pk)
+            messages.error(request, 'Có lỗi khi tạo PDF. Bạn có thể dùng nút In và chọn "Lưu dạng PDF".')
+            return redirect('cv_preview')
 
         if not pdf.err:
             safe_name = slugify(student.full_name, allow_unicode=True) or f'sinh-vien-{student.pk}'

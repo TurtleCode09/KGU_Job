@@ -1,4 +1,4 @@
-# KGU Job Hub - Hướng dẫn cài đặt & chạy
+# KGU Job - Hướng dẫn cài đặt & chạy
 
 ## Yêu cầu
 - Python 3.10+
