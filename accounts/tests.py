@@ -167,7 +167,7 @@ class RegisterPageTests(TestCase):
 class BreadcrumbTests(TestCase):
     def setUp(self):
         employer_user = User.objects.create_user(email='e@example.com', password='SecurePass938!', role='employer')
-        self.employer = Employer.objects.create(user=employer_user, company_name='Grab VN', is_verified=True)
+        self.employer = Employer.objects.create(user=employer_user, company_name='Công ty ABC', is_verified=True)
         self.job = Job.objects.create(
             employer=self.employer, title='Android Developer', description='Mô tả',
             location='Hà Nội', status='active',
@@ -229,10 +229,10 @@ class DisplayNameTests(TestCase):
         s_user = User.objects.create_user(email='huy@example.com', password='SecurePass938!', role='student')
         Student.objects.create(user=s_user, full_name='Nguyễn Văn Huy')
         e_user = User.objects.create_user(email='hr@example.com', password='SecurePass938!', role='employer')
-        Employer.objects.create(user=e_user, company_name='Grab VN')
+        Employer.objects.create(user=e_user, company_name='Công ty ABC')
         a_user = User.objects.create_user(email='root@example.com', password='SecurePass938!', role='admin')
         self.assertEqual(s_user.display_name, 'Nguyễn Văn Huy')
-        self.assertEqual(e_user.display_name, 'Grab VN')
+        self.assertEqual(e_user.display_name, 'Công ty ABC')
         self.assertEqual(a_user.display_name, 'root')  # chưa có hồ sơ admin -> dùng phần đầu email
 
     def test_navbar_shows_name_not_email_in_chip(self):
@@ -351,7 +351,7 @@ class AdminDetailPagesTests(TestCase):
         from jobs.models import Job
         self.admin = User.objects.create_user(email='root@example.com', password='SecurePass938!', role='admin')
         self.employer_user = User.objects.create_user(email='hr@grab.com', password='SecurePass938!', role='employer')
-        self.employer = Employer.objects.create(user=self.employer_user, company_name='Grab VN', is_verified=True)
+        self.employer = Employer.objects.create(user=self.employer_user, company_name='Công ty ABC', is_verified=True)
         self.student_user = User.objects.create_user(email='an@kgu.edu.vn', password='SecurePass938!', role='student')
         self.student = Student.objects.create(user=self.student_user, full_name='Nguyễn Văn An', major='CNTT')
         self.job = Job.objects.create(
@@ -374,7 +374,7 @@ class AdminDetailPagesTests(TestCase):
         self.assertContains(page, 'Android Developer')
         self.assertContains(page, reverse('admin_job_detail', args=[self.job.pk]))
         page = self.client.get(reverse('admin_user_detail', args=[self.employer_user.pk]))
-        self.assertContains(page, 'Grab VN')
+        self.assertContains(page, 'Công ty ABC')
         self.assertContains(page, 'Tin đã đăng')
         page = self.client.get(reverse('admin_user_detail', args=[self.admin.pk]))
         self.assertContains(page, 'Đây là tài khoản bạn đang đăng nhập')
@@ -467,7 +467,7 @@ class AdminStudentEmployerRowsTests(TestCase):
     def setUp(self):
         self.admin = User.objects.create_user(email='root@example.com', password='SecurePass938!', role='admin')
         self.employer_user = User.objects.create_user(email='hr@grab.com', password='SecurePass938!', role='employer')
-        self.employer = Employer.objects.create(user=self.employer_user, company_name='Grab VN')
+        self.employer = Employer.objects.create(user=self.employer_user, company_name='Công ty ABC')
         self.student_user = User.objects.create_user(email='an@kgu.edu.vn', password='SecurePass938!', role='student')
         self.student = Student.objects.create(user=self.student_user, full_name='Nguyễn Văn An')
         self.client.force_login(self.admin)
@@ -562,7 +562,7 @@ class CvBuilderEditTests(TestCase):
         other = User.objects.create_user(email='sv2@example.com', password='SecurePass938!', role='student')
         other_student = Student.objects.create(user=other, full_name='Khác')
         self.other_cv = CVProfile.objects.create(student=other_student)
-        self.other_exp = CVExperience.objects.create(cv=self.other_cv, company='FPT', position='Dev', start_date='2026-01-01')
+        self.other_exp = CVExperience.objects.create(cv=self.other_cv, company='Công ty A', position='Dev', start_date='2026-01-01')
         self.client.force_login(self.user)
 
     def test_edit_experience(self):
@@ -620,7 +620,7 @@ class CvBuilderEditTests(TestCase):
         })
         self.assertEqual(resp.status_code, 404)
         self.other_exp.refresh_from_db()
-        self.assertEqual(self.other_exp.company, 'FPT')
+        self.assertEqual(self.other_exp.company, 'Công ty A')
 
     def test_builder_page_renders_edit_buttons(self):
         resp = self.client.get(reverse('cv_builder'))

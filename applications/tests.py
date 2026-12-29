@@ -306,7 +306,7 @@ class JobDetailRedesignTests(TestCase):
         from datetime import timedelta
         from django.utils import timezone
         employer_user = User.objects.create_user(email='hr@example.com', password='SecurePass938!', role='employer')
-        employer = Employer.objects.create(user=employer_user, company_name='Grab VN', is_verified=True)
+        employer = Employer.objects.create(user=employer_user, company_name='Công ty ABC', is_verified=True)
         self.job = Job.objects.create(
             employer=employer, title='Android Developer', description='Phát triển ứng dụng.',
             requirements='- Kinh nghiệm Android 2+ năm\n- Kotlin/Java\n\n• Real-time',

@@ -123,3 +123,37 @@ class JobReviewWorkflowTests(TestCase):
         response = self.client.get(reverse('search_candidates'))
 
         self.assertRedirects(response, reverse('manage_jobs'))
+
+
+class MajorFilterTests(TestCase):
+    """Lọc việc làm theo ngành học trên trang chủ."""
+
+    def setUp(self):
+        from accounts.models import Employer, User
+        user = User.objects.create_user(email='dn@example.com', password='SecurePass938!', role='employer')
+        employer = Employer.objects.create(user=user, company_name='Công ty ABC', is_verified=True)
+        base = dict(employer=employer, description='Mô tả', location='Rạch Giá', status='active')
+        Job.objects.create(title='Lập trình viên', major_group='cntt', **base)
+        Job.objects.create(title='Kế toán tổng hợp', major_group='kinhte', **base)
+        Job.objects.create(title='Việc chưa phân ngành', **base)
+
+    def _titles(self, response):
+        return {j.title for j in response.context['jobs']}
+
+    def test_filter_by_major(self):
+        resp = self.client.get(reverse('home'), {'major': 'kinhte'}, HTTP_HOST='localhost')
+        self.assertEqual(self._titles(resp), {'Kế toán tổng hợp'})
+
+    def test_no_filter_shows_all(self):
+        resp = self.client.get(reverse('home'), HTTP_HOST='localhost')
+        self.assertEqual(len(self._titles(resp)), 3)
+
+    def test_unknown_major_is_ignored(self):
+        resp = self.client.get(reverse('home'), {'major': 'khong-co'}, HTTP_HOST='localhost')
+        self.assertEqual(len(self._titles(resp)), 3)
+
+    def test_home_shows_major_select_and_no_fixed_activity_note(self):
+        resp = self.client.get(reverse('home'), HTTP_HOST='localhost')
+        self.assertContains(resp, 'name="major"')
+        self.assertNotContains(resp, 'Ứng tuyển thành công!')
+        self.assertNotContains(resp, '+42 việc mới')

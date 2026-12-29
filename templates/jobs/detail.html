@@ -127,6 +127,7 @@
         </div>
         <div class="jd-hero-text">
           <span class="jd-type">{{ job.get_job_type_display }}</span>
+          {% if job.major_group %}<span class="jd-type">{{ job.get_major_group_display }}</span>{% endif %}
           <h1>{{ job.title }}</h1>
           <p class="jd-company">{{ job.employer.company_name }}{% if job.employer.is_verified %}<span class="material-symbols-outlined" title="Doanh nghiệp đã được xác minh">verified</span>{% endif %}</p>
         </div>

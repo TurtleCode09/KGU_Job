@@ -10,7 +10,7 @@ INPUT_CLASS = 'w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline
 class JobForm(forms.ModelForm):
     class Meta:
         model = Job
-        fields = ['title', 'description', 'requirements', 'benefits', 'location', 'job_type', 'salary_min', 'salary_max', 'slots', 'skills_required', 'deadline']
+        fields = ['title', 'description', 'requirements', 'benefits', 'location', 'job_type', 'major_group', 'salary_min', 'salary_max', 'slots', 'skills_required', 'deadline']
         widgets = {
             'title': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': 'Vị trí tuyển dụng'}),
             'description': forms.Textarea(attrs={'class': INPUT_CLASS, 'rows': 5, 'placeholder': 'Mô tả công việc...'}),
@@ -18,6 +18,7 @@ class JobForm(forms.ModelForm):
             'benefits': forms.Textarea(attrs={'class': INPUT_CLASS, 'rows': 3, 'placeholder': 'Quyền lợi, phúc lợi...'}),
             'location': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': 'Hà Nội, Hồ Chí Minh, ...'}),
             'job_type': forms.Select(attrs={'class': INPUT_CLASS}),
+            'major_group': forms.Select(attrs={'class': INPUT_CLASS}),
             'salary_min': forms.NumberInput(attrs={'class': INPUT_CLASS, 'placeholder': '10000000'}),
             'salary_max': forms.NumberInput(attrs={'class': INPUT_CLASS, 'placeholder': '20000000'}),
             'slots': forms.NumberInput(attrs={'class': INPUT_CLASS, 'min': 1}),

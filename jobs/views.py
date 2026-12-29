@@ -553,12 +553,13 @@ def home_view(request):
         .exclude(address='')
         .annotate(active_job_count=Count('jobs', filter=Q(jobs__status='active')))
         .filter(active_job_count__gt=0)
-        .order_by('-active_job_count', 'company_name')[:6]
+        .order_by('-active_job_count', 'company_name')[:8]
     )
     
     query = request.GET.get('q', '')
     location = request.GET.get('location', '')
     job_type = request.GET.get('job_type', '')
+    major = request.GET.get('major', '')
     
     if query:
         jobs_list = jobs_list.filter(
@@ -571,6 +572,10 @@ def home_view(request):
         jobs_list = jobs_list.filter(location__icontains=location)
     if job_type:
         jobs_list = jobs_list.filter(job_type=job_type)
+    if major in dict(Job.MAJOR_GROUP_CHOICES):
+        jobs_list = jobs_list.filter(major_group=major)
+    else:
+        major = ''
         
     paginator = Paginator(jobs_list, 12) # 12 jobs per page
     page_number = request.GET.get('page')
@@ -582,6 +587,8 @@ def home_view(request):
         'query': query,
         'location': location,
         'job_type': job_type,
+        'major': major,
+        'major_choices': Job.MAJOR_GROUP_CHOICES,
         'total_jobs': total_active_jobs,
         'total_students': Student.objects.filter(user__is_active=True).count(),
         'total_employers': Employer.objects.filter(is_verified=True).count(),

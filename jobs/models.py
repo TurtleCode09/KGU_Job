@@ -12,6 +12,17 @@ class Job(models.Model):
         ('internship', 'Thực tập'),
         ('remote', 'Làm từ xa'),
     ]
+    MAJOR_GROUP_CHOICES = [
+        ('cntt', 'Công nghệ thông tin'),
+        ('kinhte', 'Kinh tế - Quản trị - Kế toán'),
+        ('marketing', 'Marketing - Truyền thông'),
+        ('ngoaingu', 'Ngoại ngữ - Du lịch'),
+        ('nongnghiep', 'Nông nghiệp - Thủy sản'),
+        ('kythuat', 'Kỹ thuật - Xây dựng'),
+        ('supham', 'Sư phạm - Giáo dục'),
+        ('luat', 'Luật - Hành chính'),
+        ('khac', 'Ngành khác'),
+    ]
     STATUS_CHOICES = [
         ('pending', 'Chờ duyệt'),
         ('active', 'Đang tuyển'),
@@ -27,6 +38,7 @@ class Job(models.Model):
     benefits = models.TextField(blank=True)
     location = models.CharField(max_length=200)
     job_type = models.CharField(max_length=20, choices=JOB_TYPE_CHOICES, default='fulltime')
+    major_group = models.CharField('Ngành học phù hợp', max_length=20, choices=MAJOR_GROUP_CHOICES, blank=True, default='', db_index=True)
     salary_min = models.IntegerField(null=True, blank=True)
     salary_max = models.IntegerField(null=True, blank=True)
     slots = models.IntegerField(default=1)
